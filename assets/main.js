@@ -18,6 +18,12 @@
     setIcon();
   });
 
+  // ---- profile flip ----
+  const flip = document.getElementById('flip');
+  const toggleFlip = () => flip.classList.toggle('flipped');
+  flip?.addEventListener('click', toggleFlip);
+  flip?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleFlip(); } });
+
   // ---- footer year ----
   const y = document.getElementById('year');
   if (y) y.textContent = String(new Date().getFullYear());
