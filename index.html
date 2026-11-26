@@ -52,7 +52,7 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
     <div class="avatar-caption">// MBB beam, SIMP topology optimization — topopt-2d</div>
     <div class="tags">
       <span class="tag o">topology-optimization</span><span class="tag b">fem</span>
-      <span class="tag g">cae</span><span class="tag p">ml-surrogates</span><span class="tag">🏀 hooper</span>
+      <span class="tag g">cae</span><span class="tag p">ml-surrogates</span><span class="tag">🏀 hooper</span><span class="tag">🏃 21.1 km</span>
     </div>
   </div>
 </section>
@@ -77,6 +77,7 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
       <div class="social">
         <a href="https://github.com/morris2003-alt" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a>
         <a href="projects.html" title="Projects"><i class="fas fa-cube"></i></a>
+        <a href="mailto:morriswang20030529@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
         <a href="experience.html" title="Experience &amp; coursework"><i class="fas fa-file-alt"></i></a>
       </div>
       <p class="note">$ echo "Every number on this site links back to code you can run."</p>
@@ -109,37 +110,69 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
   <h2 class="section-title"><span class="c-fn">tail</span> -f <span class="c-str">solver.log</span></h2>
   <div class="log">
     <div class="log-item ms">
-      <div class="log-head"><span class="step">[step 06]</span><span>2026-10-25</span></div>
+      <div class="log-head"><span class="step">[step 13]</span><span>2026-10-25</span></div>
       <div class="log-title">Stress-constrained topology optimization added to topopt-2d</div>
-      <div class="log-desc">p-norm stress aggregation, adjoint sensitivities checked by finite differences, MMA optimizer.
-        On the L-bracket, peak stress at the re-entrant corner drops 19–25% for a 2–3% stiffness cost, on three meshes.
-        <a href="https://github.com/morris2003-alt/topopt-2d" target="_blank" rel="noopener">repo →</a></div>
+      <div class="log-desc">A single smooth measure of the peak stress, with its adjoint gradient checked against finite differences. On the L-bracket, corner stress drops 19–25% for a 2–3% stiffness cost. <a href="https://github.com/morris2003-alt/topopt-2d" target="_blank" rel="noopener">repo →</a></div>
     </div>
     <div class="log-item">
-      <div class="log-head"><span class="step">[step 05]</span><span>2026-10-25</span></div>
-      <div class="log-title">Scheme C: superposition built into the beam surrogate</div>
-      <div class="log-desc">The network only learns the deflection influence surface. With 20 FEM solves it beats Scheme B trained on 350 load cases.
-        <a href="https://github.com/morris2003-alt/beam-fem-neural-network-surrogate" target="_blank" rel="noopener">repo →</a></div>
+      <div class="log-head"><span class="step">[step 12]</span><span>2026-10-25</span></div>
+      <div class="log-title">Beam surrogate rebuilt around superposition (Scheme C)</div>
+      <div class="log-desc">The network only learns the response to a unit point load. With 20 FEM solves it is about 8× more accurate than the model trained on 350 load cases. <a href="https://github.com/morris2003-alt/beam-fem-neural-network-surrogate" target="_blank" rel="noopener">repo →</a></div>
     </div>
     <div class="log-item ms">
-      <div class="log-head"><span class="step">[step 04]</span><span>2026-10-24</span></div>
+      <div class="log-head"><span class="step">[step 11]</span><span>2026-10-24</span></div>
       <div class="log-title">Released topopt-2d: my own FEM solver + SIMP optimizer in Python</div>
-      <div class="log-desc">Verified against the Kirsch plate-with-hole and Timoshenko cantilever solutions, then matched the published MBB benchmark to 0.002%.</div>
+      <div class="log-desc">Solver within 0.23% of textbook solutions; optimizer within 0.002% of a published benchmark.</div>
     </div>
     <div class="log-item">
-      <div class="log-head"><span class="step">[step 03]</span><span>2026-10</span></div>
-      <div class="log-title">Parker truss and RC landmark capstone documented on GitHub</div>
-      <div class="log-desc">Load testing and failure analysis of a bamboo Parker truss; FEA and terrain integration of a three-story RC building (capstone).</div>
-    </div>
-    <div class="log-item">
-      <div class="log-head"><span class="step">[step 02]</span><span>2026-09</span></div>
-      <div class="log-title">Beam FEM + neural-network surrogate published</div>
-      <div class="log-desc">MATLAB Euler–Bernoulli beam FEM with baseline and physics-structured (Scheme B) surrogates, built on what I learned in Machine Learning.</div>
+      <div class="log-head"><span class="step">[step 10]</span><span>2026-08</span></div>
+      <div class="log-title">Back to tutoring</div>
+      <div class="log-desc">Tutoring a high school student in physics, about 6 hours a week.</div>
     </div>
     <div class="log-item ms">
-      <div class="log-head"><span class="step">[step 01]</span><span>2026-06</span></div>
+      <div class="log-head"><span class="step">[step 09]</span><span>2026-06</span></div>
       <div class="log-title">Graduated: B.S. in Civil Engineering, NCHU</div>
-      <div class="log-desc">After transferring in from Soil and Environmental Sciences.</div>
+      <div class="log-desc">Final four-semester GPA 4.00/4.30. Then a summer as an IT support student assistant at the NCHU Computer and Information Networking Center.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 08]</span><span>2026-01</span></div>
+      <div class="log-title">Finished the Taichung International Half Marathon</div>
+      <div class="log-desc">21.1 km after 20 weeks of training.</div>
+    </div>
+    <div class="log-item ms">
+      <div class="log-head"><span class="step">[step 07]</span><span>2025-11</span></div>
+      <div class="log-title">Mr. Guang-Cai Zhu Memorial Scholarship (CICHE)</div>
+      <div class="log-desc">National scholarship given each year to one nominated civil engineering student per university.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 06]</span><span>2025-09</span></div>
+      <div class="log-title">Started the beam FEM + neural-network surrogate project</div>
+      <div class="log-desc">Physics-constrained networks with zero support deflection and a shear jump cut the unseen-case error from 3.67% to 0.247%.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 05]</span><span>2025-06</span></div>
+      <div class="log-title">Parker truss load test (NCHU Structures Laboratory)</div>
+      <div class="log-desc">A 0.24 kg bamboo-chopstick truss failed at 139 N, 29% below the linear prediction: early buckling, loose hand-tied joints and loading eccentricity.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 04]</span><span>2025-04</span></div>
+      <div class="log-title">Academic Excellence Award (Dean's List)</div>
+      <div class="log-desc">3rd of 47 in Civil Engineering, Fall 2024.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 03]</span><span>2024-06</span></div>
+      <div class="log-title">Capstone: FEA of a three-story RC building</div>
+      <div class="log-desc">MIDAS Civil model, 9 isolated footings, and a lakeside terrain model rebuilt from UAV imagery and RTK control points.</div>
+    </div>
+    <div class="log-item ms">
+      <div class="log-head"><span class="step">[step 02]</span><span>2023-02</span></div>
+      <div class="log-title">Transferred into Civil Engineering</div>
+      <div class="log-desc">Competitive transfer from the Department of Soil and Environmental Sciences.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 01]</span><span>2021-09</span></div>
+      <div class="log-title">Started at NCHU, Soil and Environmental Sciences</div>
+      <div class="log-desc">Because of the 2016 Meinong earthquake, I first wanted to study how the ground behaves.</div>
     </div>
   </div>
 </section>
@@ -147,7 +180,8 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
 <section class="block reveal">
   <h2 class="section-title"><span class="c-comment">//</span> Let's Connect</h2>
   <p>Working on topology optimization, CAE or structural simulation? I'd be glad to talk.</p>
-  <a class="btn btn-primary" href="https://github.com/morris2003-alt" target="_blank" rel="noopener"><i class="fab fa-github"></i><span>git clone morris2003-alt</span></a>
+  <a class="btn btn-primary" href="mailto:morriswang20030529@gmail.com"><i class="fas fa-envelope"></i><span>mail -s "hello" morris</span></a>
+  <a class="btn" href="https://github.com/morris2003-alt" target="_blank" rel="noopener"><i class="fab fa-github"></i><span>git clone morris2003-alt</span></a>
 </section>
 
 </main>

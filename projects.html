@@ -43,7 +43,7 @@
   <div class="thumb"><img src="https://raw.githubusercontent.com/morris2003-alt/topopt-2d/main/results/fig_stress_constrained.png" alt="Stress-constrained L-bracket designs" loading="lazy" /></div>
   <div>
     <h3>FEM-Based Topology Optimization in Python (topopt-2d)</h3>
-    <div class="meta"><span><span class="k">lang:</span> Python · NumPy · SciPy · mmapy</span><span><span class="k">date:</span> Oct 2026</span></div>
+    <div class="meta"><span><span class="k">lang:</span> Python · NumPy · SciPy · mmapy</span><span><span class="k">date:</span> Jun – Oct 2026</span></div>
     <p style="margin:.2rem 0">If I can only use a certain amount of material, where should it go to make the stiffest part? I wrote the 2D plane-stress FEM solver and the SIMP optimizer myself, checked them against exact solutions and a published benchmark, then used them to study engineering questions.</p>
     <div class="kpis"><span class="kpi">benchmark diff <b>0.002%</b></span><span class="kpi">Kirsch hole error <b>0.22%</b></span><span class="kpi">peak stress <b>−19–25%</b></span><span class="kpi">stiffness cost <b>2–3%</b></span></div>
     <ul><li>Solver verified on the Kirsch plate-with-hole (stress ratio → 3.007) and a Timoshenko cantilever (−0.23%), including shear locking on coarse meshes.</li><li>Reproduces Andreassen et al. (2011): compliance 216.81 and 233.71.</li><li>Support study: fixed supports give an arch, sliding supports make the optimizer add a bottom tie; the second bridge is 2.2× more flexible.</li><li>&ldquo;Stiffest&rdquo; isn't &ldquo;safe&rdquo;: peak stress at the sharp inside corner was ~2.4× the average, so I added a p-norm stress constraint with adjoint sensitivities and MMA.</li></ul>
@@ -54,9 +54,9 @@
   <div class="thumb"><img src="https://raw.githubusercontent.com/morris2003-alt/beam-fem-neural-network-surrogate/main/beam_project_schemeC_results/01_data_efficiency.png" alt="Data efficiency of Scheme C vs Scheme B" loading="lazy" /></div>
   <div>
     <h3>Euler–Bernoulli Beam: FEM and Physics-Structured Neural-Network Surrogates</h3>
-    <div class="meta"><span><span class="k">lang:</span> MATLAB · Deep Learning Toolbox</span><span><span class="k">date:</span> Sep–Oct 2026</span></div>
+    <div class="meta"><span><span class="k">lang:</span> MATLAB · Deep Learning Toolbox</span><span><span class="k">date:</span> Sep 2025 – Oct 2026</span></div>
     <p style="margin:.2rem 0">A custom MATLAB FEM model of a simply supported beam generates data for neural-network surrogates that predict deflection, moment and shear. Three surrogates, each one fixing the weakness of the last.</p>
-    <div class="kpis"><span class="kpi">20 FEM solves</span><span class="kpi">deflection error <b>0.031%</b> vs 0.247%</span><span class="kpi">out-of-range loads <b>0.01%</b> vs 12%</span></div>
+    <div class="kpis"><span class="kpi">unseen-case error <b>3.67% → 0.247%</b></span><span class="kpi">20 FEM solves</span><span class="kpi">deflection error <b>0.031%</b> vs 0.247%</span><span class="kpi">out-of-range loads <b>0.01%</b> vs 12%</span></div>
     <ul><li>Baseline: one MLP predicts all three responses from (x, q, P, a).</li><li>Scheme B: separate networks, exact support conditions, and a split shear network for the jump at the point load.</li><li>Scheme C: linear superposition built into the model, so the network only learns the deflection influence surface; moment and shear follow from equilibrium.</li><li>FEM checked against the closed-form solution and with a mesh-convergence study.</li></ul>
     <div class="links"><a href="https://github.com/morris2003-alt/beam-fem-neural-network-surrogate" target="_blank" rel="noopener">→ GitHub</a><a href="https://github.com/morris2003-alt/beam-fem-neural-network-surrogate/blob/main/docs/Computational_Beam_Project_Portfolio.pdf" target="_blank" rel="noopener">→ Portfolio PDF</a></div>
   </div>
@@ -65,9 +65,9 @@
   <div class="thumb"><img src="assets/img/parker-truss.jpg" alt="3D model of the Parker truss" loading="lazy" /></div>
   <div>
     <h3>Parker Truss Design, Load Testing and Failure Analysis</h3>
-    <div class="meta"><span><span class="k">type:</span> design · fabrication · testing</span></div>
+    <div class="meta"><span><span class="k">lab:</span> NCHU Structures Laboratory</span><span><span class="k">date:</span> Feb – Jun 2025</span></div>
     <p style="margin:.2rem 0">A statically determinate Parker truss bridge made of bamboo chopsticks: designed, analysed by hand, built, and loaded to failure.</p>
-    <div class="kpis"><span class="kpi">self-weight <b>0.24 kg</b></span><span class="kpi">predicted <b>20.10 kgf</b></span><span class="kpi">measured <b>14.20 kgf</b></span><span class="kpi">ratio <b>70.6%</b></span></div>
+    <div class="kpis"><span class="kpi">self-weight <b>0.24 kg</b></span><span class="kpi">predicted <b>20.10 kgf</b></span><span class="kpi">measured <b>14.20 kgf (139 N)</b></span><span class="kpi">ratio <b>70.6%</b></span></div>
     <ul><li>Determinacy checks, member-force analysis and virtual-work deflection calculations.</li><li>It failed 29% below the linear prediction. Watching the failure pointed to three causes: early buckling of slender compression members, flexible hand-tied joints, and loading eccentricity.</li><li>This gap between the linear model and the real bridge is a big part of why I now care about nonlinear and buckling-aware design.</li></ul>
     <div class="links"><a href="https://github.com/morris2003-alt/parker-truss-design-load-testing" target="_blank" rel="noopener">→ GitHub</a><a href="https://github.com/morris2003-alt/parker-truss-design-load-testing/blob/main/Parker_Truss_Design_Load_Testing_Portfolio.pdf" target="_blank" rel="noopener">→ Portfolio PDF</a></div>
   </div>
@@ -76,9 +76,9 @@
   <div class="thumb"><img src="assets/img/rc-landmark.jpg" alt="MIDAS Civil displacement contour of the RC frame" loading="lazy" /></div>
   <div>
     <h3>Finite Element Analysis &amp; Terrain Integration of a Three-Story RC Landmark</h3>
-    <div class="meta"><span><span class="k">type:</span> capstone</span><span><span class="k">tools:</span> MIDAS Civil · SketchUp · Metashape · UAV · RTK</span></div>
+    <div class="meta"><span><span class="k">type:</span> capstone, Topic Study in Civil Engineering</span><span><span class="k">date:</span> Feb – Jun 2024</span><span><span class="k">tools:</span> MIDAS Civil · SketchUp · Metashape</span></div>
     <p style="margin:.2rem 0">A conceptual three-story reinforced-concrete building placed on the NCHU lakeside, from site survey to structural checks.</p>
-    <div class="kpis"><span class="kpi">15 m × 15 m plan</span><span class="kpi">9 isolated footings</span><span class="kpi">f'c 280 kgf/cm²</span></div>
+    <div class="kpis"><span class="kpi">15 m × 15 m plan</span><span class="kpi">9 isolated footings</span><span class="kpi">allowable load <b>706.01 tf</b></span></div>
     <ul><li>UAV imagery and RTK control points for 3D site reconstruction in Metashape, integrated with the building in SketchUp.</li><li>Structural analysis in MIDAS Civil: shear force, bending moment, displacement, and beam/column member checks.</li><li>RC and foundation design: 50×50 cm columns, 50×60 cm beams, footings at 2.0 m depth.</li></ul>
     <div class="links"><a href="https://github.com/morris2003-alt/finite-element-analysis-terrain-integration-RC-landmark" target="_blank" rel="noopener">→ GitHub</a><a href="https://github.com/morris2003-alt/finite-element-analysis-terrain-integration-RC-landmark/blob/main/Finite_Element_Analysis_Terrain_Integration_RC_Landmark_Portfolio.pdf" target="_blank" rel="noopener">→ Portfolio PDF</a></div>
   </div>

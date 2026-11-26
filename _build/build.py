@@ -87,7 +87,7 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
     <div class="avatar-caption">// MBB beam, SIMP topology optimization — topopt-2d</div>
     <div class="tags">
       <span class="tag o">topology-optimization</span><span class="tag b">fem</span>
-      <span class="tag g">cae</span><span class="tag p">ml-surrogates</span><span class="tag">🏀 hooper</span>
+      <span class="tag g">cae</span><span class="tag p">ml-surrogates</span><span class="tag">🏀 hooper</span><span class="tag">🏃 21.1 km</span>
     </div>
   </div>
 </section>
@@ -112,6 +112,7 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
       <div class="social">
         <a href="{GH}" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a>
         <a href="projects.html" title="Projects"><i class="fas fa-cube"></i></a>
+        <a href="mailto:morriswang20030529@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
         <a href="experience.html" title="Experience &amp; coursework"><i class="fas fa-file-alt"></i></a>
       </div>
       <p class="note">$ echo "Every number on this site links back to code you can run."</p>
@@ -144,37 +145,69 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
   <h2 class="section-title"><span class="c-fn">tail</span> -f <span class="c-str">solver.log</span></h2>
   <div class="log">
     <div class="log-item ms">
-      <div class="log-head"><span class="step">[step 06]</span><span>2026-10-25</span></div>
+      <div class="log-head"><span class="step">[step 13]</span><span>2026-10-25</span></div>
       <div class="log-title">Stress-constrained topology optimization added to topopt-2d</div>
-      <div class="log-desc">p-norm stress aggregation, adjoint sensitivities checked by finite differences, MMA optimizer.
-        On the L-bracket, peak stress at the re-entrant corner drops 19–25% for a 2–3% stiffness cost, on three meshes.
-        <a href="{GH}/topopt-2d" target="_blank" rel="noopener">repo →</a></div>
+      <div class="log-desc">A single smooth measure of the peak stress, with its adjoint gradient checked against finite differences. On the L-bracket, corner stress drops 19–25% for a 2–3% stiffness cost. <a href="{GH}/topopt-2d" target="_blank" rel="noopener">repo →</a></div>
     </div>
     <div class="log-item">
-      <div class="log-head"><span class="step">[step 05]</span><span>2026-10-25</span></div>
-      <div class="log-title">Scheme C: superposition built into the beam surrogate</div>
-      <div class="log-desc">The network only learns the deflection influence surface. With 20 FEM solves it beats Scheme B trained on 350 load cases.
-        <a href="{GH}/beam-fem-neural-network-surrogate" target="_blank" rel="noopener">repo →</a></div>
+      <div class="log-head"><span class="step">[step 12]</span><span>2026-10-25</span></div>
+      <div class="log-title">Beam surrogate rebuilt around superposition (Scheme C)</div>
+      <div class="log-desc">The network only learns the response to a unit point load. With 20 FEM solves it is about 8× more accurate than the model trained on 350 load cases. <a href="{GH}/beam-fem-neural-network-surrogate" target="_blank" rel="noopener">repo →</a></div>
     </div>
     <div class="log-item ms">
-      <div class="log-head"><span class="step">[step 04]</span><span>2026-10-24</span></div>
+      <div class="log-head"><span class="step">[step 11]</span><span>2026-10-24</span></div>
       <div class="log-title">Released topopt-2d: my own FEM solver + SIMP optimizer in Python</div>
-      <div class="log-desc">Verified against the Kirsch plate-with-hole and Timoshenko cantilever solutions, then matched the published MBB benchmark to 0.002%.</div>
+      <div class="log-desc">Solver within 0.23% of textbook solutions; optimizer within 0.002% of a published benchmark.</div>
     </div>
     <div class="log-item">
-      <div class="log-head"><span class="step">[step 03]</span><span>2026-10</span></div>
-      <div class="log-title">Parker truss and RC landmark capstone documented on GitHub</div>
-      <div class="log-desc">Load testing and failure analysis of a bamboo Parker truss; FEA and terrain integration of a three-story RC building (capstone).</div>
-    </div>
-    <div class="log-item">
-      <div class="log-head"><span class="step">[step 02]</span><span>2026-09</span></div>
-      <div class="log-title">Beam FEM + neural-network surrogate published</div>
-      <div class="log-desc">MATLAB Euler–Bernoulli beam FEM with baseline and physics-structured (Scheme B) surrogates, built on what I learned in Machine Learning.</div>
+      <div class="log-head"><span class="step">[step 10]</span><span>2026-08</span></div>
+      <div class="log-title">Back to tutoring</div>
+      <div class="log-desc">Tutoring a high school student in physics, about 6 hours a week.</div>
     </div>
     <div class="log-item ms">
-      <div class="log-head"><span class="step">[step 01]</span><span>2026-06</span></div>
+      <div class="log-head"><span class="step">[step 09]</span><span>2026-06</span></div>
       <div class="log-title">Graduated: B.S. in Civil Engineering, NCHU</div>
-      <div class="log-desc">After transferring in from Soil and Environmental Sciences.</div>
+      <div class="log-desc">Final four-semester GPA 4.00/4.30. Then a summer as an IT support student assistant at the NCHU Computer and Information Networking Center.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 08]</span><span>2026-01</span></div>
+      <div class="log-title">Finished the Taichung International Half Marathon</div>
+      <div class="log-desc">21.1 km after 20 weeks of training.</div>
+    </div>
+    <div class="log-item ms">
+      <div class="log-head"><span class="step">[step 07]</span><span>2025-11</span></div>
+      <div class="log-title">Mr. Guang-Cai Zhu Memorial Scholarship (CICHE)</div>
+      <div class="log-desc">National scholarship given each year to one nominated civil engineering student per university.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 06]</span><span>2025-09</span></div>
+      <div class="log-title">Started the beam FEM + neural-network surrogate project</div>
+      <div class="log-desc">Physics-constrained networks with zero support deflection and a shear jump cut the unseen-case error from 3.67% to 0.247%.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 05]</span><span>2025-06</span></div>
+      <div class="log-title">Parker truss load test (NCHU Structures Laboratory)</div>
+      <div class="log-desc">A 0.24 kg bamboo-chopstick truss failed at 139 N, 29% below the linear prediction: early buckling, loose hand-tied joints and loading eccentricity.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 04]</span><span>2025-04</span></div>
+      <div class="log-title">Academic Excellence Award (Dean's List)</div>
+      <div class="log-desc">3rd of 47 in Civil Engineering, Fall 2024.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 03]</span><span>2024-06</span></div>
+      <div class="log-title">Capstone: FEA of a three-story RC building</div>
+      <div class="log-desc">MIDAS Civil model, 9 isolated footings, and a lakeside terrain model rebuilt from UAV imagery and RTK control points.</div>
+    </div>
+    <div class="log-item ms">
+      <div class="log-head"><span class="step">[step 02]</span><span>2023-02</span></div>
+      <div class="log-title">Transferred into Civil Engineering</div>
+      <div class="log-desc">Competitive transfer from the Department of Soil and Environmental Sciences.</div>
+    </div>
+    <div class="log-item">
+      <div class="log-head"><span class="step">[step 01]</span><span>2021-09</span></div>
+      <div class="log-title">Started at NCHU, Soil and Environmental Sciences</div>
+      <div class="log-desc">Because of the 2016 Meinong earthquake, I first wanted to study how the ground behaves.</div>
     </div>
   </div>
 </section>
@@ -182,7 +215,8 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
 <section class="block reveal">
   <h2 class="section-title"><span class="c-comment">//</span> Let's Connect</h2>
   <p>Working on topology optimization, CAE or structural simulation? I'd be glad to talk.</p>
-  <a class="btn btn-primary" href="{GH}" target="_blank" rel="noopener"><i class="fab fa-github"></i><span>git clone morris2003-alt</span></a>
+  <a class="btn btn-primary" href="mailto:morriswang20030529@gmail.com"><i class="fas fa-envelope"></i><span>mail -s "hello" morris</span></a>
+  <a class="btn" href="{GH}" target="_blank" rel="noopener"><i class="fab fa-github"></i><span>git clone morris2003-alt</span></a>
 </section>
 """
 
@@ -226,7 +260,7 @@ PROJECTS = f"""
     "optimization fem", f"{RAW}/topopt-2d/main/results/fig_stress_constrained.png",
     "Stress-constrained L-bracket designs",
     "FEM-Based Topology Optimization in Python (topopt-2d)",
-    [("lang", "Python · NumPy · SciPy · mmapy"), ("date", "Oct 2026")],
+    [("lang", "Python · NumPy · SciPy · mmapy"), ("date", "Jun – Oct 2026")],
     "If I can only use a certain amount of material, where should it go to make the stiffest part? "
     "I wrote the 2D plane-stress FEM solver and the SIMP optimizer myself, checked them against exact "
     "solutions and a published benchmark, then used them to study engineering questions.",
@@ -240,10 +274,10 @@ PROJECTS = f"""
     "ml fem", f"{RAW}/beam-fem-neural-network-surrogate/main/beam_project_schemeC_results/01_data_efficiency.png",
     "Data efficiency of Scheme C vs Scheme B",
     "Euler–Bernoulli Beam: FEM and Physics-Structured Neural-Network Surrogates",
-    [("lang", "MATLAB · Deep Learning Toolbox"), ("date", "Sep–Oct 2026")],
+    [("lang", "MATLAB · Deep Learning Toolbox"), ("date", "Sep 2025 – Oct 2026")],
     "A custom MATLAB FEM model of a simply supported beam generates data for neural-network surrogates "
     "that predict deflection, moment and shear. Three surrogates, each one fixing the weakness of the last.",
-    ["20 FEM solves", "deflection error <b>0.031%</b> vs 0.247%", "out-of-range loads <b>0.01%</b> vs 12%"],
+    ["unseen-case error <b>3.67% → 0.247%</b>", "20 FEM solves", "deflection error <b>0.031%</b> vs 0.247%", "out-of-range loads <b>0.01%</b> vs 12%"],
     ["Baseline: one MLP predicts all three responses from (x, q, P, a).",
      "Scheme B: separate networks, exact support conditions, and a split shear network for the jump at the point load.",
      "Scheme C: linear superposition built into the model, so the network only learns the deflection influence surface; moment and shear follow from equilibrium.",
@@ -252,10 +286,10 @@ PROJECTS = f"""
 ) + project(
     "experiment", "assets/img/parker-truss.jpg", "3D model of the Parker truss",
     "Parker Truss Design, Load Testing and Failure Analysis",
-    [("type", "design · fabrication · testing")],
+    [("lab", "NCHU Structures Laboratory"), ("date", "Feb – Jun 2025")],
     "A statically determinate Parker truss bridge made of bamboo chopsticks: designed, analysed by hand, "
     "built, and loaded to failure.",
-    ["self-weight <b>0.24 kg</b>", "predicted <b>20.10 kgf</b>", "measured <b>14.20 kgf</b>", "ratio <b>70.6%</b>"],
+    ["self-weight <b>0.24 kg</b>", "predicted <b>20.10 kgf</b>", "measured <b>14.20 kgf (139 N)</b>", "ratio <b>70.6%</b>"],
     ["Determinacy checks, member-force analysis and virtual-work deflection calculations.",
      "It failed 29% below the linear prediction. Watching the failure pointed to three causes: early buckling of slender compression members, flexible hand-tied joints, and loading eccentricity.",
      "This gap between the linear model and the real bridge is a big part of why I now care about nonlinear and buckling-aware design."],
@@ -263,10 +297,10 @@ PROJECTS = f"""
 ) + project(
     "fem", "assets/img/rc-landmark.jpg", "MIDAS Civil displacement contour of the RC frame",
     "Finite Element Analysis &amp; Terrain Integration of a Three-Story RC Landmark",
-    [("type", "capstone"), ("tools", "MIDAS Civil · SketchUp · Metashape · UAV · RTK")],
+    [("type", "capstone, Topic Study in Civil Engineering"), ("date", "Feb – Jun 2024"), ("tools", "MIDAS Civil · SketchUp · Metashape")],
     "A conceptual three-story reinforced-concrete building placed on the NCHU lakeside, from site survey "
     "to structural checks.",
-    ["15 m × 15 m plan", "9 isolated footings", "f'c 280 kgf/cm²"],
+    ["15 m × 15 m plan", "9 isolated footings", "allowable load <b>706.01 tf</b>"],
     ["UAV imagery and RTK control points for 3D site reconstruction in Metashape, integrated with the building in SketchUp.",
      "Structural analysis in MIDAS Civil: shear force, bending moment, displacement, and beam/column member checks.",
      "RC and foundation design: 50×50 cm columns, 50×60 cm beams, footings at 2.0 m depth."],
@@ -277,17 +311,16 @@ PROJECTS = f"""
 EXPERIENCE = """
 <div class="page-head">
   <h1><span class="c-fn">cat</span> experience.json</h1>
-  <p>Education, coursework, work and skills.</p>
+  <p>Education, honors, work and skills.</p>
 </div>
 
 <h2 class="section-title reveal"><span class="c-comment">//</span> education</h2>
 <div class="card reveal">
-  <h3>B.S. in Civil Engineering, National Chung Hsing University</h3>
-  <div class="meta"><span><span class="k">graduated:</span> Jun 2026</span><span><i class="fas fa-location-dot"></i> Taichung, Taiwan</span></div>
+  <h3>B.S. in Civil Engineering, National Chung Hsing University (NCHU)</h3>
+  <div class="meta"><span><span class="k">period:</span> Sep 2021 – Jun 2026</span><span><i class="fas fa-location-dot"></i> Taichung, Taiwan</span></div>
   <ul>
-    <li>Started in Soil and Environmental Sciences, then transferred into Civil Engineering.</li>
-    <li>GPA 4.00 / 4.30 over the final four semesters.</li>
-    <li>Took Dynamics in the Mechanical Engineering department as the only civil engineering student, and finished 3rd of 62 (A+).</li>
+    <li>Cumulative GPA 3.53/4.30; final four-semester GPA 4.00/4.30; cumulative rank 20/84.</li>
+    <li>Transferred via competitive qualification from the Dept. of Soil and Environmental Sciences to Civil Engineering in Feb 2023.</li>
   </ul>
 </div>
 
@@ -307,25 +340,51 @@ EXPERIENCE = """
   </div>
   <div class="card reveal">
     <h3>Skills</h3>
-    <div class="skill-row"><span class="k">programming</span>Python (NumPy, SciPy, Matplotlib), MATLAB, Git</div>
-    <div class="skill-row"><span class="k">simulation</span>FEM (own 2D solvers in Python and MATLAB), MIDAS Civil</div>
-    <div class="skill-row"><span class="k">optimization</span>SIMP topology optimization, MMA, adjoint sensitivity analysis</div>
-    <div class="skill-row"><span class="k">machine learning</span>MLP surrogates for FEM, MATLAB Deep Learning Toolbox</div>
-    <div class="skill-row"><span class="k">survey &amp; modeling</span>UAV photogrammetry, RTK, Metashape, SketchUp</div>
-    <div class="skill-row"><span class="k">languages</span>Mandarin (native), English</div>
+    <div class="skill-row"><span class="k">programming</span>MATLAB (structural simulation, numerical analysis, neural-network modeling); Python (NumPy, SciPy, Matplotlib; FEM and topology optimization solvers); Git/GitHub</div>
+    <div class="skill-row"><span class="k">engineering software</span>MIDAS Civil (finite element, static analysis); AutoCAD; SketchUp</div>
+    <div class="skill-row"><span class="k">methods</span>Structural-response analysis, finite element modeling, modal analysis, numerical data generation, experimental failure analysis</div>
+    <div class="skill-row"><span class="k">languages</span>Native speaker of Chinese and Taiwanese; fluent in English</div>
   </div>
 </div>
 
-<h2 class="section-title reveal" style="margin-top:2rem"><span class="c-comment">//</span> work</h2>
+<h2 class="section-title reveal" style="margin-top:2rem"><span class="c-comment">//</span> honors</h2>
 <div class="card reveal">
-  <h3>Student Assistant, IT Support — Computer &amp; Information Networking Center, NCHU</h3>
-  <div class="meta"><span><span class="k">type:</span> part-time</span><span><i class="fas fa-location-dot"></i> Taichung, Taiwan</span></div>
-  <ul><li>Provided IT support for the university's computer and network services.</li></ul>
+  <h3>Mr. Guang-Cai Zhu Memorial Scholarship</h3>
+  <div class="meta"><span><span class="k">from:</span> Chinese Institute of Civil and Hydraulic Engineering (CICHE)</span><span><span class="k">date:</span> Nov 2025</span></div>
+  <ul><li>National scholarship (NT$20,000) awarded each year to one nominated civil engineering student per university.</li></ul>
 </div>
 <div class="card reveal">
-  <h3>Physics &amp; Chemistry Tutor</h3>
-  <div class="meta"><span><span class="k">type:</span> part-time</span></div>
-  <ul><li>Tutored students in physics and chemistry.</li></ul>
+  <h3>Academic Excellence Award (Dean's List), NCHU</h3>
+  <div class="meta"><span><span class="k">date:</span> Apr 2025</span></div>
+  <ul><li>Ranked 3rd in a class of 47 Civil Engineering students in the Fall 2024 semester.</li></ul>
+</div>
+<div class="card reveal">
+  <h3>Industry-Sponsored Academic Scholarships</h3>
+  <div class="meta"><span><span class="k">date:</span> 2025</span></div>
+  <ul><li>3 corporate scholarships (NT$10,000 each) from Earthpower Construction, Kong Chou Education Foundation and Hongfa Engineering Consulting.</li></ul>
+</div>
+<div class="card reveal">
+  <h3>Honorable Mention, NCHU Programming Contest</h3>
+  <div class="meta"><span><span class="k">date:</span> Dec 2021</span></div>
+</div>
+
+<h2 class="section-title reveal" style="margin-top:2rem"><span class="c-comment">//</span> work &amp; teaching</h2>
+<div class="card reveal">
+  <h3>Student Assistant, IT Support — Computer and Information Networking Center, NCHU</h3>
+  <div class="meta"><span><span class="k">period:</span> Jun – Jul 2026</span><span><i class="fas fa-location-dot"></i> Taichung, Taiwan</span></div>
+  <ul>
+    <li>Diagnosed and resolved 40+ hardware, software and network issues across 160+ computer terminals and A/V systems in 4 university facilities, independently solving 70% of technical inquiries.</li>
+    <li>Wrote a Microsoft 365 installation guide and built an Excel tracking system with 30+ maintenance logs, which made later diagnoses about 30% faster.</li>
+  </ul>
+</div>
+<div class="card reveal">
+  <h3>Physics and Chemistry Tutor (private freelancer)</h3>
+  <div class="meta"><span><span class="k">period:</span> Sep 2022 – Jun 2024; Aug 2026 – present</span><span><i class="fas fa-location-dot"></i> Taichung, Taiwan</span></div>
+  <ul>
+    <li>Tutored two junior high school students for 2 academic years: Newton's laws, work, energy and basic chemistry.</li>
+    <li>Raised a student's class rank from about 20th to the top 10 by analyzing recurring exam errors and designing targeted review plans.</li>
+    <li>Currently tutoring a high school student in physics, about 6 hours per week.</li>
+  </ul>
 </div>
 
 <div class="closing reveal">];</div>
@@ -337,27 +396,28 @@ LIFE = """
   <h1><span class="c-fn">cd</span> ~/life</h1>
   <p>What I do when I'm not meshing things.</p>
 </div>
-<div class="grid-2">
-  <div class="card reveal">
-    <h3>🏀 Basketball</h3>
-    <div class="meta"><span><span class="k">role:</span> former team captain</span></div>
-    <p>I captained my team before I transferred departments. In Civil Engineering I started over as a bench
-      player, and helped the freshmen on the team.</p>
-  </div>
-  <div class="card reveal">
-    <h3>🏃 Running &amp; training</h3>
-    <div class="meta"><span><span class="k">events:</span> half marathon</span></div>
-    <p>I run half marathons and do weight training.</p>
-  </div>
-  <div class="card reveal">
-    <h3>📚 Tutoring</h3>
-    <p>I've worked as a physics and chemistry tutor.</p>
-  </div>
-  <div class="card reveal">
-    <h3>🌏 Why structures</h3>
-    <p>The 2016 Meinong earthquake in Tainan is the reason I went into engineering at all. I'd like to spend
-      my career making structures that are lighter, stiffer and safer.</p>
-  </div>
+<div class="card reveal">
+  <h3>🏀 Captain, Dept. of Soil and Environmental Sciences Basketball Team</h3>
+  <div class="meta"><span><span class="k">period:</span> Sep 2022 – Jun 2023</span><span><span class="k">result:</span> 4th, 2023 Earth Cup Men's Basketball Tournament</span></div>
+  <p>I designed the drills and called the plays.</p>
+</div>
+<div class="card reveal">
+  <h3>🏀 Team Member, Dept. of Civil Engineering Basketball Team</h3>
+  <div class="meta"><span><span class="k">period:</span> Sep 2023 – Jun 2025</span><span><span class="k">result:</span> 4th, 2024 NCHU Interdepartmental Cup</span></div>
+  <p>After transferring I started over on the bench. I boxed out, played defense, and worked with the incoming
+    freshmen on their fundamentals. One of them became a key starter. I learned I did not need the title of
+    captain to help the team.</p>
+</div>
+<div class="card reveal">
+  <h3>🏃 Taichung International Half Marathon</h3>
+  <div class="meta"><span><span class="k">date:</span> Jan 2026</span><span><span class="k">distance:</span> 21.1 km</span></div>
+  <p>Trained for 20 weeks and finished.</p>
+</div>
+<div class="card reveal">
+  <h3>🌏 Why structures</h3>
+  <p>Early on February 6, 2016, a magnitude 6.4 earthquake woke me up in Tainan. The same earthquake brought
+    down the 17-story Weiguan Jinlong Building a few kilometers away. I have been asking why one building falls
+    while the ones around it stand ever since.</p>
 </div>
 """
 
