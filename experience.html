@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Experience — Morris Wang</title>
+<meta name="description" content="Education, coursework, work experience and skills of Wei-Siang (Morris) Wang." />
+<link rel="canonical" href="https://morris2003-alt.github.io/experience.html" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Experience — Morris Wang" />
+<meta property="og:description" content="Education, coursework, work experience and skills of Wei-Siang (Morris) Wang." />
+<meta property="og:url" content="https://morris2003-alt.github.io/experience.html" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<link rel="stylesheet" href="assets/style.css" />
+<script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+</head>
+<body>
+<header class="site-header"><div class="inner">
+  <a href="index.html" class="brand"><span class="u">morris@nchu</span>:<span class="p">~</span>$</a>
+  <nav class="site-nav"><a href="index.html">about</a><a href="projects.html">projects</a><a href="experience.html" class="active">experience</a><a href="life.html">life</a></nav>
+  <div class="header-actions" style="display:flex;gap:.4rem">
+    <button class="icon-btn" id="pal-btn" title="Command palette (Ctrl+K)"><i class="fas fa-terminal"></i><span class="kbd">Ctrl K</span></button>
+    <button class="icon-btn" id="theme-toggle" title="Toggle theme"><i class="fas fa-sun"></i></button>
+  </div>
+</div></header>
+
+<main class="container">
+
+<div class="page-head">
+  <h1><span class="c-fn">cat</span> experience.json</h1>
+  <p>Education, coursework, work and skills.</p>
+</div>
+
+<h2 class="section-title reveal"><span class="c-comment">//</span> education</h2>
+<div class="card reveal">
+  <h3>B.S. in Civil Engineering, National Chung Hsing University</h3>
+  <div class="meta"><span><span class="k">graduated:</span> Jun 2026</span><span><i class="fas fa-location-dot"></i> Taichung, Taiwan</span></div>
+  <ul>
+    <li>Started in Soil and Environmental Sciences, then transferred into Civil Engineering.</li>
+    <li>GPA 4.00 / 4.30 over the final four semesters.</li>
+    <li>Took Dynamics in the Mechanical Engineering department as the only civil engineering student, and finished 3rd of 62 (A+).</li>
+  </ul>
+</div>
+
+<div class="grid-2">
+  <div class="card reveal">
+    <h3>Relevant coursework</h3>
+    <table class="course-table">
+      <tr><td>Theory of Elasticity<span class="lvl">grad</span></td><td>A</td></tr>
+      <tr><td>Probability Approach to Structural Engineering<span class="lvl">grad</span></td><td>A+</td></tr>
+      <tr><td>Dynamics</td><td>A+</td></tr>
+      <tr><td>Mechanics of Materials</td><td>A-</td></tr>
+      <tr><td>Engineering Statistics I</td><td>A-</td></tr>
+      <tr><td>Machine Learning</td><td>A</td></tr>
+      <tr><td>Artificial Intelligence</td><td>A+</td></tr>
+      <tr><td>Introduction to Computer Science (I)</td><td>A+</td></tr>
+    </table>
+  </div>
+  <div class="card reveal">
+    <h3>Skills</h3>
+    <div class="skill-row"><span class="k">programming</span>Python (NumPy, SciPy, Matplotlib), MATLAB, Git</div>
+    <div class="skill-row"><span class="k">simulation</span>FEM (own 2D solvers in Python and MATLAB), MIDAS Civil</div>
+    <div class="skill-row"><span class="k">optimization</span>SIMP topology optimization, MMA, adjoint sensitivity analysis</div>
+    <div class="skill-row"><span class="k">machine learning</span>MLP surrogates for FEM, MATLAB Deep Learning Toolbox</div>
+    <div class="skill-row"><span class="k">survey &amp; modeling</span>UAV photogrammetry, RTK, Metashape, SketchUp</div>
+    <div class="skill-row"><span class="k">languages</span>Mandarin (native), English</div>
+  </div>
+</div>
+
+<h2 class="section-title reveal" style="margin-top:2rem"><span class="c-comment">//</span> work</h2>
+<div class="card reveal">
+  <h3>Student Assistant, IT Support — Computer &amp; Information Networking Center, NCHU</h3>
+  <div class="meta"><span><span class="k">type:</span> part-time</span><span><i class="fas fa-location-dot"></i> Taichung, Taiwan</span></div>
+  <ul><li>Provided IT support for the university's computer and network services.</li></ul>
+</div>
+<div class="card reveal">
+  <h3>Physics &amp; Chemistry Tutor</h3>
+  <div class="meta"><span><span class="k">type:</span> part-time</span></div>
+  <ul><li>Tutored students in physics and chemistry.</li></ul>
+</div>
+
+<div class="closing reveal">];</div>
+
+</main>
+
+<footer class="statusbar"><div class="inner">
+  <div class="grp"><span><i class="fas fa-code-branch"></i> main</span><span><span class="live"></span>open to opportunities</span></div>
+  <div class="grp"><span>Taiwan · UTC+8</span><span>&copy; <span id="year">2026</span> Wei-Siang (Morris) Wang</span></div>
+</div></footer>
+
+<div class="pal-bg" id="pal-bg"><div class="pal" role="dialog" aria-label="Command palette">
+  <input id="pal-input" type="text" placeholder="Type a command, e.g. cd ~/projects" autocomplete="off" />
+  <div class="pal-list" id="pal-list"></div>
+</div></div>
+<script src="assets/main.js"></script>
+</body>
+</html>
