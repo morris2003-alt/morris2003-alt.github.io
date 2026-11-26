@@ -318,11 +318,15 @@ EXPERIENCE = """
 <h2 class="section-title reveal"><span class="c-comment">//</span> education</h2>
 <div class="card reveal">
   <h3>B.S. in Civil Engineering, National Chung Hsing University (NCHU)</h3>
-  <div class="meta"><span><span class="k">period:</span> Sep 2021 – Jun 2026</span><span><i class="fas fa-location-dot"></i> Taichung, Taiwan</span></div>
+  <div class="meta"><span><span class="k">period:</span> Feb 2023 – Jun 2026</span><span><i class="fas fa-location-dot"></i> Taichung, Taiwan</span></div>
   <ul>
     <li>Cumulative GPA 3.53/4.30; final four-semester GPA 4.00/4.30; cumulative rank 20/84.</li>
     <li>Transferred via competitive qualification from the Dept. of Soil and Environmental Sciences to Civil Engineering in Feb 2023.</li>
   </ul>
+</div>
+<div class="card reveal">
+  <h3>B.S. program, Soil and Environmental Sciences, NCHU (transferred out)</h3>
+  <div class="meta"><span><span class="k">period:</span> Sep 2021 – Jan 2023</span><span><i class="fas fa-location-dot"></i> Taichung, Taiwan</span></div>
 </div>
 
 <div class="grid-2">
