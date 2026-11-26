@@ -1,5 +1,6 @@
 """Assemble the static pages from a shared shell. Run: python build.py <site_dir>"""
-import sys, pathlib
+import sys, pathlib, time
+VER = time.strftime("%Y%m%d%H%M")
 
 OUT = pathlib.Path(sys.argv[1])
 GH = "https://github.com/morris2003-alt"
@@ -31,7 +32,7 @@ def shell(path, title, desc, body):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-<link rel="stylesheet" href="assets/style.css" />
+<link rel="stylesheet" href="assets/style.css?v={VER}" />
 <script>document.documentElement.classList.add('js');try{{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}}catch(e){{}}</script>
 </head>
 <body>
@@ -57,7 +58,7 @@ def shell(path, title, desc, body):
   <input id="pal-input" type="text" placeholder="Type a command, e.g. cd ~/projects" autocomplete="off" />
   <div class="pal-list" id="pal-list"></div>
 </div></div>
-<script src="assets/main.js"></script>
+<script src="assets/main.js?v={VER}"></script>
 </body>
 </html>
 """
