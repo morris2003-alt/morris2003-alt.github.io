@@ -86,7 +86,7 @@
   if (body) {
     const P = '<span class="pr-u">morris@nchu</span><span class="pr-s">:</span><span class="pr-p">~</span><span class="pr-s">$ </span>';
     const script = [
-      { cmd: 'whoami', out: '<span class="hl">Wei-Siang (Morris) Wang</span>\nB.S. Civil Engineering, National Chung Hsing University (2026)\nnext: M.S. in Mechanical Engineering, Fall 2027' },
+      { cmd: 'whoami', out: '<span class="hl">Wei-Siang (Morris) Wang</span>\nB.S. Civil Engineering, National Chung Hsing University (2026)' },
       { cmd: 'cat interests.txt', out: '"topology optimization" · "FEM / CAE" · "ML-assisted structural design"' },
       { cmd: 'python topopt.py --benchmark mbb', out: 'compliance c = <span class="num">216.81</span>  (published 216.81, diff +0.002%)  <span class="ok">✓ converged</span>' },
       { cmd: 'ls ./projects', out: 'topopt-2d/  beam-fem-nn-surrogate/  parker-truss/  rc-landmark-capstone/' },
