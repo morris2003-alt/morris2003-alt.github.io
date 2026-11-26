@@ -106,8 +106,7 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
       <p>What I want to work on now is <b>structural optimization</b>: making a structure stiffer while
         using less material. That means topology optimization with stiffness, strength and stress
         constraints, nonlinear optimization under buckling and large deformation, and ML-assisted
-        topology optimization that combines neural networks with FEM. I'm applying to M.S. programs in
-        mechanical and aerospace engineering for Fall 2027, and my goal is to work as a CAE / structural simulation
+        topology optimization that combines neural networks with FEM. My goal is to work as a CAE / structural simulation
         engineer in advanced manufacturing or aerospace back in Taiwan.</p>
       <div class="social">
         <a href="{GH}" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a>
@@ -123,10 +122,9 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
 <div><span class="ln">3</span>  <span class="prop">focus</span>: [<span class="c-str">"topology optimization"</span>, <span class="c-str">"FEM"</span>, <span class="c-str">"CAE"</span>],</div>
 <div><span class="ln">4</span>  <span class="prop">tools</span>: [<span class="c-str">"Python"</span>, <span class="c-str">"MATLAB"</span>, <span class="c-str">"MIDAS Civil"</span>],</div>
 <div><span class="ln">5</span>  <span class="prop">hobbies</span>: [<span class="c-str">"basketball 🏀"</span>, <span class="c-str">"half marathon 🏃"</span>],</div>
-<div><span class="ln">6</span>  <span class="prop">nextStop</span>: <span class="c-str">"M.S. in mechanical / aerospace engineering, Fall 2027"</span>,</div>
-<div><span class="ln">7</span>  <span class="prop">careerGoal</span>: <span class="c-str">"CAE / structural simulation engineer"</span>,</div>
-<div><span class="ln">8</span>  <span class="prop">openToWork</span>: <span class="c-kw">true</span>,</div>
-<div><span class="ln">9</span>}};</div>
+<div><span class="ln">6</span>  <span class="prop">careerGoal</span>: <span class="c-str">"CAE / structural simulation engineer"</span>,</div>
+<div><span class="ln">7</span>  <span class="prop">openToWork</span>: <span class="c-kw">true</span>,</div>
+<div><span class="ln">8</span>}};</div>
     </div>
   </div>
 </section>
@@ -423,7 +421,7 @@ LIFE = """
 
 PAGES = {
     "index.html": ("Wei-Siang (Morris) Wang — Structural Optimization & CAE",
-                   "Wei-Siang (Morris) Wang — B.S. Civil Engineering, NCHU. Topology optimization, FEM and CAE; applying to M.S. programs in mechanical and aerospace engineering, Fall 2027.", INDEX),
+                   "Wei-Siang (Morris) Wang — B.S. Civil Engineering, NCHU. Topology optimization, FEM and CAE.", INDEX),
     "projects.html": ("Projects — Morris Wang",
                       "Topology optimization, FEM neural-network surrogates, truss load testing and an RC capstone by Wei-Siang (Morris) Wang.", PROJECTS),
     "experience.html": ("Experience — Morris Wang",
