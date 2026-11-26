@@ -104,14 +104,13 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
         <a href="https://www.ce.nchu.edu.tw/" target="_blank" rel="noopener">Civil Engineering</a> from
         <a href="https://www.nchu.edu.tw/" target="_blank" rel="noopener">National Chung Hsing University (NCHU)</a>
         in Taichung, Taiwan, in 2026.</p>
-      <p>I was at home in Tainan when the 2016 Meinong earthquake hit, and that is why I first chose
-        Soil and Environmental Sciences. During my first year I found out I cared more about the buildings
-        than the ground, so I transferred to Civil Engineering.</p>
-      <p>What I want to work on now is <b>structural optimization</b>: making a structure stiffer while
-        using less material. That means topology optimization with stiffness, strength and stress
-        constraints, nonlinear optimization under buckling and large deformation, and ML-assisted
-        topology optimization that combines neural networks with FEM. My goal is to work as a CAE / structural simulation
-        engineer in advanced manufacturing or aerospace back in Taiwan.</p>
+      <p>With a civil engineering foundation in structural mechanics, elasticity theory, and computational
+        methods, I focus on computational solid mechanics, finite element methods (FEM), and topology optimization.
+        I aim to transition from macro-level structural safety assessments to advanced mechanical and aerospace
+        product simulations, integrating material behaviors and manufacturing constraints into predictive modeling.
+        In the long term, I plan to become a senior CAE technology leader who uses numerical methods and
+        data-driven mechanics to solve nonlinear problems and shorten product verification in advanced
+        manufacturing.</p>
       <div class="social">
         <a href="{GH}" target="_blank" rel="noopener" title="GitHub"><i class="fab fa-github"></i></a>
         <a href="projects.html" title="Projects"><i class="fas fa-cube"></i></a>
