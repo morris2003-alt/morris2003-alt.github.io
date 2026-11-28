@@ -319,3 +319,4 @@ input[type=range] { accent-color: var(--accent); width: 110px; }
 .pg-adv summary { cursor: pointer; font-family: var(--mono); font-size: .8rem; color: var(--dim); }
 #pg-run.pulse { animation: pgpulse 1.6s ease-in-out infinite; }
 @keyframes pgpulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 50% { box-shadow: 0 0 0 7px transparent; } }
+.lg-svg { vertical-align: -4px; margin-right: .35rem; }

@@ -474,8 +474,8 @@ PLAYGROUND = f"""
   <div class="pg-canvas-box"><canvas id="pg-canvas" aria-label="Design area: click to place supports and loads"></canvas></div>
 
   <div class="pg-legend">
-    <span><i class="lg-pin"></i>Pin: can't move</span>
-    <span><i class="lg-roller"></i>Roller: slides sideways</span>
+    <span><svg class="lg-svg" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L1 12 L15 12 Z" fill="var(--accent-2)"/></svg>Pin: can't move</span>
+    <span><svg class="lg-svg" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L1.5 11.5 L14.5 11.5 Z" fill="none" stroke="var(--accent-2)" stroke-width="1.6"/><circle cx="4.5" cy="15" r="2.3" fill="var(--accent-2)"/><circle cx="11.5" cy="15" r="2.3" fill="var(--accent-2)"/></svg>Roller: slides sideways</span>
     <span><i class="lg-load"></i>Force</span>
     <span><i class="lg-mat"></i>Material</span>
     <span class="pg-tools">
