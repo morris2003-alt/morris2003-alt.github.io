@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-<link rel="stylesheet" href="assets/style.css?v=202611290024" />
+<link rel="stylesheet" href="assets/style.css?v=202611290032" />
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body>
@@ -37,60 +37,88 @@
 </div>
 
 <div class="pg-wrap">
-  <div class="pg-bar">
-    <div class="pg-group"><span class="pg-label">tool</span>
-      <button class="pg-btn on" data-tool="pin" title="Fixed support: no movement in x or y">▲ pin</button>
-      <button class="pg-btn" data-tool="roller" title="Roller: no vertical movement, free to slide">△ roller</button>
-      <button class="pg-btn" data-tool="load" title="Point load">➜ load</button>
-      <select id="pg-dir" class="pg-sel" aria-label="Load direction">
-        <option value="down">↓</option><option value="up">↑</option><option value="left">←</option><option value="right">→</option>
-      </select>
-      <button class="pg-btn" data-tool="erase" title="Remove supports and loads">✕ erase</button>
+  <div class="pg-steps">
+    <div class="pg-step">
+      <div class="pg-step-h"><span class="pg-num">1</span> Hold it</div>
+      <div class="pg-group">
+        <button class="pg-btn on" data-tool="pin" title="Can't move at all">▲ Pin</button>
+        <button class="pg-btn" data-tool="roller" title="Can slide sideways, can't move up or down">△ Roller</button>
+      </div>
     </div>
-    <div class="pg-group"><span class="pg-label">presets</span>
-      <button class="pg-btn" data-preset="mbb">MBB beam</button>
-      <button class="pg-btn" data-preset="cantilever">cantilever</button>
-      <button class="pg-btn" data-preset="bridge">bridge</button>
-      <button class="pg-btn" data-preset="arch">arch</button>
-      <button class="pg-btn" data-preset="clear">clear</button>
+    <div class="pg-step">
+      <div class="pg-step-h"><span class="pg-num">2</span> Push it</div>
+      <div class="pg-group">
+        <button class="pg-btn pg-arrow" data-load="down" title="Force pointing down">↓</button>
+        <button class="pg-btn pg-arrow" data-load="up" title="Force pointing up">↑</button>
+        <button class="pg-btn pg-arrow" data-load="left" title="Force pointing left">←</button>
+        <button class="pg-btn pg-arrow" data-load="right" title="Force pointing right">→</button>
+      </div>
+    </div>
+    <div class="pg-step">
+      <div class="pg-step-h"><span class="pg-num">3</span> How much material</div>
+      <div class="pg-group">
+        <input type="range" id="pg-vol" min="0.2" max="0.6" step="0.05" value="0.4" aria-label="Material" /><span id="pg-vol-v" class="pg-val">40%</span>
+      </div>
+    </div>
+    <div class="pg-step">
+      <div class="pg-step-h"><span class="pg-num">4</span> Go</div>
+      <div class="pg-group">
+        <button class="btn btn-primary" id="pg-run">▶ Run</button>
+        <button class="btn" id="pg-reset" title="Clear the result, keep supports and loads">↺ Reset</button>
+      </div>
     </div>
   </div>
 
-  <div class="pg-canvas-box"><canvas id="pg-canvas" aria-label="Design domain: click to place supports and loads"></canvas></div>
+  <div class="pg-hint" id="pg-hint"></div>
 
-  <div class="pg-bar">
-    <div class="pg-group">
-      <button class="btn btn-primary" id="pg-run">▶ Run</button>
-      <button class="btn" id="pg-reset">↺ Reset</button>
-    </div>
-    <div class="pg-group">
-      <label class="pg-label" for="pg-vol">material</label>
-      <input type="range" id="pg-vol" min="0.2" max="0.6" step="0.05" value="0.4" /><span id="pg-vol-v" class="pg-val">40%</span>
-      <label class="pg-label" for="pg-rmin">filter r</label>
-      <input type="range" id="pg-rmin" min="1.5" max="4" step="0.1" value="2.2" /><span id="pg-rmin-v" class="pg-val">2.2</span>
-    </div>
-    <div class="pg-group">
-      <label class="pg-label" for="pg-mesh">mesh</label>
-      <select id="pg-mesh" class="pg-sel"><option value="s">60 × 20</option><option value="m" selected>90 × 30</option><option value="l">120 × 40</option></select>
-      <label class="pg-label" for="pg-ft">filter</label>
-      <select id="pg-ft" class="pg-sel"><option value="sensitivity">sensitivity</option><option value="density">density</option></select>
-    </div>
+  <div class="pg-canvas-box"><canvas id="pg-canvas" aria-label="Design area: click to place supports and loads"></canvas></div>
+
+  <div class="pg-legend">
+    <span><i class="lg-pin"></i>Pin: can't move</span>
+    <span><i class="lg-roller"></i>Roller: slides sideways</span>
+    <span><i class="lg-load"></i>Force</span>
+    <span><i class="lg-mat"></i>Material</span>
+    <span class="pg-tools">
+      <button class="pg-btn" data-tool="erase" title="Click a support or force to remove it">✕ Erase</button>
+      <button class="pg-btn" data-preset="clear" title="Remove all supports and forces">🗑 Clear all</button>
+    </span>
   </div>
 
   <div class="pg-stats">
-    <span>iteration <b id="pg-it">0</b></span><span>compliance <b id="pg-c">–</b></span><span>material <b id="pg-v">–</b></span>
+    <span>iteration <b id="pg-it">0</b></span><span>compliance <b id="pg-c">–</b> <small>(lower = stiffer)</small></span><span>material <b id="pg-v">–</b></span>
     <span id="pg-msg" class="pg-msg"></span>
   </div>
+
+  <div class="pg-presets">
+    <span class="pg-label">or start from an example:</span>
+    <button class="pg-btn" data-preset="mbb">MBB beam</button>
+    <button class="pg-btn" data-preset="cantilever">Cantilever</button>
+    <button class="pg-btn" data-preset="bridge">Bridge</button>
+    <button class="pg-btn" data-preset="arch">Arch</button>
+  </div>
+
+  <details class="pg-adv">
+    <summary>Advanced</summary>
+    <div class="pg-group" style="margin-top:.6rem">
+      <label class="pg-label" for="pg-mesh">mesh</label>
+      <select id="pg-mesh" class="pg-sel"><option value="s">60 × 20 (fast)</option><option value="m" selected>90 × 30</option><option value="l">120 × 40 (detailed)</option></select>
+      <label class="pg-label" for="pg-ft">filter</label>
+      <select id="pg-ft" class="pg-sel"><option value="sensitivity">sensitivity</option><option value="density">density</option></select>
+      <label class="pg-label" for="pg-rmin">filter radius</label>
+      <input type="range" id="pg-rmin" min="1.5" max="4" step="0.1" value="2.2" /><span id="pg-rmin-v" class="pg-val">2.2</span>
+    </div>
+    <p class="note" style="margin:.5rem 0 0">A bigger filter radius gives thicker, simpler members.</p>
+  </details>
 </div>
 
 <div class="grid-2" style="margin-top:2rem">
   <div class="card reveal">
     <h3>How to use it</h3>
     <ul>
-      <li>Pick <b>pin</b> or <b>roller</b> and click (or drag) on the grid to hold the part.</li>
-      <li>Pick <b>load</b>, choose a direction, and click where the force goes.</li>
-      <li>Press <b>Run</b>. Try moving a support and running again: the whole layout changes.</li>
-      <li>Lower compliance means a stiffer part.</li>
+      <li><b>1 Hold it:</b> choose Pin or Roller and click a point on the grid. Drag to hold a whole edge.</li>
+      <li><b>2 Push it:</b> choose an arrow and click where the force goes.</li>
+      <li><b>3–4:</b> set how much material to use and press Run.</li>
+      <li>Try this: run the MBB beam, change the right roller to a pin, and run again. The bottom tie disappears, two straight legs carry the load, and the compliance drops by about half.</li>
     </ul>
   </div>
   <div class="card reveal">
@@ -117,6 +145,6 @@
   <input id="pal-input" type="text" placeholder="Type a command, e.g. cd ~/projects" autocomplete="off" />
   <div class="pal-list" id="pal-list"></div>
 </div></div>
-<script src="assets/main.js?v=202611290024"></script><script src="assets/topopt.js?v=202611290024"></script><script src="assets/playground.js?v=202611290024"></script>
+<script src="assets/main.js?v=202611290032"></script><script src="assets/topopt.js?v=202611290032"></script><script src="assets/playground.js?v=202611290032"></script>
 </body>
 </html>

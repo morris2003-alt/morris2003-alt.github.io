@@ -300,3 +300,22 @@ img { max-width: 100%; display: block; }
 .pg-stats b { color: var(--text); }
 .pg-msg { color: var(--red); }
 input[type=range] { accent-color: var(--accent); width: 110px; }
+
+.pg-steps { display: grid; grid-template-columns: repeat(4, auto); gap: .8rem 1.6rem; justify-content: start; align-items: start; margin-bottom: .8rem; }
+@media (max-width: 760px) { .pg-steps { grid-template-columns: 1fr 1fr; } }
+.pg-step-h { font-family: var(--mono); font-size: .78rem; color: var(--dim); margin-bottom: .35rem; height: 1.3rem; display: flex; align-items: center; gap: .4rem; }
+.pg-num { display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: var(--accent); color: #1a1206; font-weight: 700; font-size: .72rem; }
+.pg-arrow { min-width: 2.2rem; font-size: .95rem; }
+.pg-hint { font-family: var(--mono); font-size: .82rem; color: var(--accent-2); background: var(--bg-2); border: 1px dashed var(--line); border-radius: 6px; padding: .45rem .7rem; margin-bottom: .6rem; min-height: 2.1rem; }
+.pg-legend { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; font-size: .8rem; color: var(--dim); margin-bottom: .6rem; }
+.pg-legend i { display: inline-block; vertical-align: -2px; margin-right: .35rem; }
+.lg-pin { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--accent-2); }
+.lg-roller { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--accent-2); opacity: .45; }
+.lg-load { width: 16px; height: 3px; background: var(--red); vertical-align: 2px !important; }
+.lg-mat { width: 12px; height: 12px; background: var(--accent); border-radius: 2px; }
+.pg-tools { margin-left: auto; display: flex; gap: .4rem; }
+.pg-presets { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .9rem; padding-top: .8rem; border-top: 1px solid var(--line); }
+.pg-adv { margin-top: .8rem; font-size: .85rem; }
+.pg-adv summary { cursor: pointer; font-family: var(--mono); font-size: .8rem; color: var(--dim); }
+#pg-run.pulse { animation: pgpulse 1.6s ease-in-out infinite; }
+@keyframes pgpulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 50% { box-shadow: 0 0 0 7px transparent; } }
