@@ -8,10 +8,10 @@ RAW = "https://raw.githubusercontent.com/morris2003-alt"
 SITE = "https://morris2003-alt.github.io"
 
 NAV = [("index.html", "about"), ("projects.html", "projects"),
-       ("experience.html", "experience"), ("life.html", "life")]
+       ("experience.html", "experience"), ("playground.html", "playground"), ("life.html", "life")]
 
 
-def shell(path, title, desc, body):
+def shell(path, title, desc, body, scripts=()):
     nav = "".join(
         f'<a href="{h}"{" class=\"active\"" if h == path else ""}>{l}</a>' for h, l in NAV)
     canon = SITE + "/" + ("" if path == "index.html" else path)
@@ -58,7 +58,7 @@ def shell(path, title, desc, body):
   <input id="pal-input" type="text" placeholder="Type a command, e.g. cd ~/projects" autocomplete="off" />
   <div class="pal-list" id="pal-list"></div>
 </div></div>
-<script src="assets/main.js?v={VER}"></script>
+<script src="assets/main.js?v={VER}"></script>{"".join(f'<script src="assets/{x}?v={VER}"></script>' for x in scripts)}
 </body>
 </html>
 """
@@ -77,6 +77,7 @@ Topology optimization · FEM / CAE · ML-assisted structural design</noscript></
     </div>
     <div class="hero-cta">
       <a class="btn btn-primary" href="projects.html"><i class="fas fa-cube"></i><span>ls ./projects</span></a>
+      <a class="btn" href="playground.html"><i class="fas fa-play"></i><span>./playground</span></a>
       <a class="btn" href="#log"><i class="fas fa-arrow-down"></i><span>tail -f solver.log</span></a>
       <a class="btn" href="{GH}" target="_blank" rel="noopener"><i class="fab fa-github"></i><span>git remote -v</span></a>
     </div>
@@ -426,6 +427,86 @@ LIFE = """
 </div>
 """
 
+
+# ------------------------------------------------------------------ playground
+PLAYGROUND = f"""
+<div class="page-head">
+  <h1><span class="c-fn">python</span> topopt.py <span class="c-str">--interactive</span></h1>
+  <p>Put supports and loads anywhere, choose how much material to use, and press Run. The optimizer
+    starts from a gray block and removes material that isn't doing much work, until a structure appears.</p>
+</div>
+
+<div class="pg-wrap">
+  <div class="pg-bar">
+    <div class="pg-group"><span class="pg-label">tool</span>
+      <button class="pg-btn on" data-tool="pin" title="Fixed support: no movement in x or y">▲ pin</button>
+      <button class="pg-btn" data-tool="roller" title="Roller: no vertical movement, free to slide">△ roller</button>
+      <button class="pg-btn" data-tool="load" title="Point load">➜ load</button>
+      <select id="pg-dir" class="pg-sel" aria-label="Load direction">
+        <option value="down">↓</option><option value="up">↑</option><option value="left">←</option><option value="right">→</option>
+      </select>
+      <button class="pg-btn" data-tool="erase" title="Remove supports and loads">✕ erase</button>
+    </div>
+    <div class="pg-group"><span class="pg-label">presets</span>
+      <button class="pg-btn" data-preset="mbb">MBB beam</button>
+      <button class="pg-btn" data-preset="cantilever">cantilever</button>
+      <button class="pg-btn" data-preset="bridge">bridge</button>
+      <button class="pg-btn" data-preset="arch">arch</button>
+      <button class="pg-btn" data-preset="clear">clear</button>
+    </div>
+  </div>
+
+  <div class="pg-canvas-box"><canvas id="pg-canvas" aria-label="Design domain: click to place supports and loads"></canvas></div>
+
+  <div class="pg-bar">
+    <div class="pg-group">
+      <button class="btn btn-primary" id="pg-run">▶ Run</button>
+      <button class="btn" id="pg-reset">↺ Reset</button>
+    </div>
+    <div class="pg-group">
+      <label class="pg-label" for="pg-vol">material</label>
+      <input type="range" id="pg-vol" min="0.2" max="0.6" step="0.05" value="0.4" /><span id="pg-vol-v" class="pg-val">40%</span>
+      <label class="pg-label" for="pg-rmin">filter r</label>
+      <input type="range" id="pg-rmin" min="1.5" max="4" step="0.1" value="2.2" /><span id="pg-rmin-v" class="pg-val">2.2</span>
+    </div>
+    <div class="pg-group">
+      <label class="pg-label" for="pg-mesh">mesh</label>
+      <select id="pg-mesh" class="pg-sel"><option value="s">60 × 20</option><option value="m" selected>90 × 30</option><option value="l">120 × 40</option></select>
+      <label class="pg-label" for="pg-ft">filter</label>
+      <select id="pg-ft" class="pg-sel"><option value="sensitivity">sensitivity</option><option value="density">density</option></select>
+    </div>
+  </div>
+
+  <div class="pg-stats">
+    <span>iteration <b id="pg-it">0</b></span><span>compliance <b id="pg-c">–</b></span><span>material <b id="pg-v">–</b></span>
+    <span id="pg-msg" class="pg-msg"></span>
+  </div>
+</div>
+
+<div class="grid-2" style="margin-top:2rem">
+  <div class="card reveal">
+    <h3>How to use it</h3>
+    <ul>
+      <li>Pick <b>pin</b> or <b>roller</b> and click (or drag) on the grid to hold the part.</li>
+      <li>Pick <b>load</b>, choose a direction, and click where the force goes.</li>
+      <li>Press <b>Run</b>. Try moving a support and running again: the whole layout changes.</li>
+      <li>Lower compliance means a stiffer part.</li>
+    </ul>
+  </div>
+  <div class="card reveal">
+    <h3>What's running</h3>
+    <ul>
+      <li>A JavaScript port of my Python code in <a href="{GH}/topopt-2d" target="_blank" rel="noopener">topopt-2d</a>:
+        the same four-node plane-stress element, SIMP penalty 3, sensitivity or density filter, and
+        optimality-criteria update. Only the linear solver is different (a banded Cholesky factorization).</li>
+      <li>Checked against the Python version on the half-MBB benchmark (60 × 20, 50% material):
+        compliance <b>216.81</b> and <b>233.71</b>, in the same number of iterations (106 and 144).</li>
+      <li>Everything runs in your browser; nothing is sent anywhere.</li>
+    </ul>
+  </div>
+</div>
+"""
+
 PAGES = {
     "index.html": ("Wei-Siang (Morris) Wang — Structural Optimization & CAE",
                    "Wei-Siang (Morris) Wang — B.S. Civil Engineering, NCHU. Topology optimization, FEM and CAE.", INDEX),
@@ -433,9 +514,12 @@ PAGES = {
                       "Topology optimization, FEM neural-network surrogates, truss load testing and an RC capstone by Wei-Siang (Morris) Wang.", PROJECTS),
     "experience.html": ("Experience — Morris Wang",
                         "Education, coursework, work experience and skills of Wei-Siang (Morris) Wang.", EXPERIENCE),
+    "playground.html": ("Topology Optimization Playground — Morris Wang",
+                        "Place supports and loads and watch a structure grow: an in-browser port of my topopt-2d optimizer.",
+                        PLAYGROUND, ("topopt.js", "playground.js")),
     "life.html": ("Life — Morris Wang", "Basketball, running and tutoring.", LIFE),
 }
 
-for path, (title, desc, body) in PAGES.items():
-    (OUT / path).write_text(shell(path, title, desc, body), encoding="utf-8")
+for path, (title, desc, body, *scripts) in PAGES.items():
+    (OUT / path).write_text(shell(path, title, desc, body, scripts[0] if scripts else ()), encoding="utf-8")
 print("built", list(PAGES))

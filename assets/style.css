@@ -129,6 +129,7 @@ img { max-width: 100%; display: block; }
 .btn {
   display: inline-flex; align-items: center; gap: .5rem; font-family: var(--mono); font-size: .86rem;
   padding: .55rem .95rem; border-radius: 8px; border: 1px solid var(--line); color: var(--text);
+  background: none; cursor: pointer;
 }
 .btn:hover { text-decoration: none; border-color: var(--accent); }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: #1a1206; font-weight: 600; }
@@ -280,3 +281,22 @@ img { max-width: 100%; display: block; }
 .flip-face.back img { width: 100%; height: auto; image-rendering: pixelated; }
 .flip:focus-visible .flip-face { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .flip-inner { transition: none; } }
+
+/* ---------- playground ---------- */
+.pg-wrap { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; }
+.pg-bar { display: flex; flex-wrap: wrap; gap: .8rem 1.6rem; align-items: center; margin: .2rem 0 .8rem; }
+.pg-group { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
+.pg-label { font-family: var(--mono); font-size: .74rem; color: var(--dim); margin-right: .1rem; }
+.pg-btn, .pg-sel {
+  font-family: var(--mono); font-size: .8rem; background: var(--bg-2); color: var(--text);
+  border: 1px solid var(--line); border-radius: 6px; padding: .3rem .6rem; cursor: pointer;
+}
+.pg-btn:hover { border-color: var(--dim); }
+.pg-btn.on { border-color: var(--accent); color: var(--accent); }
+.pg-val { font-family: var(--mono); font-size: .78rem; color: var(--accent); min-width: 2.6rem; }
+.pg-canvas-box { width: 100%; overflow-x: auto; margin-bottom: .6rem; }
+#pg-canvas { display: block; cursor: crosshair; touch-action: none; border-radius: 6px; }
+.pg-stats { display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; font-family: var(--mono); font-size: .82rem; color: var(--dim); }
+.pg-stats b { color: var(--text); }
+.pg-msg { color: var(--red); }
+input[type=range] { accent-color: var(--accent); width: 110px; }

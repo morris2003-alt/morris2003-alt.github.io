@@ -45,6 +45,7 @@
     { label: 'cd ~/about', icon: 'fa-solid fa-user', href: 'index.html', hint: 'page' },
     { label: 'cd ~/projects', icon: 'fa-solid fa-cube', href: 'projects.html', hint: 'page' },
     { label: 'cd ~/experience', icon: 'fa-solid fa-briefcase', href: 'experience.html', hint: 'page' },
+    { label: 'cd ~/playground', icon: 'fa-solid fa-play', href: 'playground.html', hint: 'page' },
     { label: 'cd ~/life', icon: 'fa-solid fa-basketball', href: 'life.html', hint: 'page' },
     { label: 'open topopt-2d', icon: 'fa-brands fa-github', href: GH + '/topopt-2d', hint: 'repo' },
     { label: 'open beam-fem-neural-network-surrogate', icon: 'fa-brands fa-github', href: GH + '/beam-fem-neural-network-surrogate', hint: 'repo' },
