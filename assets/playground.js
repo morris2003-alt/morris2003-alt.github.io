@@ -329,23 +329,26 @@
     for (let q = 0; q < pts.length; q++) for (let r = q + 1; r < pts.length; r++) {
       if (pts[q] !== pts[r] && Math.hypot(pts[q][0] - pts[r][0], pts[q][1] - pts[r][1]) < 1.2) { pts[r][0] = pts[q][0]; pts[r][1] = pts[q][1]; }
     }
-    // tie loose ends to the support they sit next to, and every load to the nearest member
-    const sup = []; supports.forEach((t, n) => sup.push(ij(n)));
-    ends.forEach((p) => {
-      let best = null, bd = 12;
-      sup.forEach((a) => { const d = Math.hypot(p[0] - a[0], p[1] - a[1]); if (d < bd) { bd = d; best = a; } });
-      if (best && bd > 0.3) segs.push({ a: p, b: best });
-    });
-    loads.forEach((d, n) => {
-      const L = ij(n); let best = null, bd = Infinity;  // every load must reach the frame
-      segs.forEach((g) => {
+    // tie every load, and every support that touches material, to the nearest point on the frame
+    // (a support under a thick block is not reached by its centre line, so it must be joined explicitly)
+    const touches = ([i, j]) => [[i - 1, j - 1], [i, j - 1], [i - 1, j], [i, j]].some(([a, b]) => a >= 0 && b >= 0 && a < nelx && b < nely && x[b * nelx + a] > 0.5);
+    const base = segs.slice();
+    const tie = (L, maxD) => {
+      let best = null, bd = maxD;
+      base.forEach((g) => {
         const vx = g.b[0] - g.a[0], vy = g.b[1] - g.a[1], len2 = vx * vx + vy * vy || 1;
         const t = Math.max(0, Math.min(1, ((L[0] - g.a[0]) * vx + (L[1] - g.a[1]) * vy) / len2));
         const f = [g.a[0] + t * vx, g.a[1] + t * vy], dd = Math.hypot(L[0] - f[0], L[1] - f[1]);
         if (dd < bd) { bd = dd; best = f; }
       });
       if (best && bd > 0.3) segs.push({ a: best, b: L });
-    });
+    };
+    // supports: a fixed edge (cantilever wall) is many nodes; tie only those next to a member end or a member
+    const supPts = []; supports.forEach((t, n) => { const p = ij(n); if (touches(p)) supPts.push(p); });
+    const wall = supPts.filter((p) => p[1] > 0);
+    if (wall.length > 2) ends.forEach((e) => { let best = null, bd = 6; wall.forEach((p) => { const d = Math.hypot(e[0] - p[0], e[1] - p[1]); if (d < bd) { bd = d; best = p; } }); if (best) segs.push({ a: e, b: best }); });
+    supPts.filter((p) => p[1] === 0).forEach((p) => tie(p, Math.max(nely, 12)));
+    loads.forEach((d, n) => tie(ij(n), Infinity));  // every load must reach the frame
     segs.forEach((g) => { const n = 6; let sum = 0;
       for (let t = 0; t <= n; t++) sum += sAt([g.a[0] + (g.b[0] - g.a[0]) * t / n, g.a[1] + (g.b[1] - g.a[1]) * t / n]);
       g.s = sum / (n + 1); });
