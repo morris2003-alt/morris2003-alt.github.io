@@ -345,3 +345,5 @@ input[type=range] { accent-color: var(--accent); width: 110px; }
 .pg-howto b { color: var(--text); }
 .pg-toolrow { display: flex; flex-wrap: wrap; gap: .7rem 1.6rem; align-items: center; }
 .pg-status .pg-hint { min-height: 3.2rem; display: flex; align-items: center; }
+.pg-custom { font-size: .85rem; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: .35rem .7rem; margin-bottom: .5rem; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.pg-custom[hidden] { display: none; }

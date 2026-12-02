@@ -15,19 +15,22 @@
   let opt = null, running = false, x = null, msg = '', hover = null, dirty = false;
 
   const HINTS = {
-    pin: '▲ fixed: tap a point on the gray area. That point will not move. Drag along an edge to fix the whole edge.',
-    roller: '△ can slide: tap a point. It can slide left and right, but not up or down.',
+    pin: '▲ fixed: tap near the bottom edge or a side wall. That point will not move. Drag along an edge to fix the whole edge.',
+    roller: '△ can slide: tap near the bottom edge or a side wall. It can slide left and right, but not up or down.',
     load: (d) => `Push ${{ down: '↓', up: '↑', left: '←', right: '→' }[d]}: tap the point where the force pushes.`,
     erase: '✕ Erase: tap a hold or a push arrow to remove it.',
     ready: 'Ready. Press ▶ Run.',
     running: (it) => `Working… step ${it}. Faded material is being removed; the orange shape is what the part needs.`,
-    done: (v) => `Done! The orange shape is the stiffest layout the optimizer found with ${v}% of the material. Pick another example, or open step 3 to make your own.`,
+    done: (v) => current === null
+      ? `Done! This is the stiffest layout for YOUR setup with ${v}% of the material. Odd holds or pushes give odd shapes. Pick an example above to go back.`
+      : `Done! The orange shape is the stiffest layout the optimizer found with ${v}% of the material. Pick another example, or open step 3 to make your own.`,
     edit: 'To change where the part is held or pushed, use step 3 below. It is open now.',
   };
   let current = 'mbb';
   function markCard(name) {
     current = name;
     document.querySelectorAll('.pg-card').forEach((c) => c.classList.toggle('on', c.dataset.preset === name));
+    $('pg-custom').hidden = !(name === null || name === 'clear');
   }
 
   const nid = (i, j) => j * (nelx + 1) + i;
@@ -52,7 +55,7 @@
       loads.set(nid(nelx / 2, Math.round(nely / 3)), 'down');
     }
     reset(); markCard(name);
-    if (name === 'clear') { selectTool('pin'); setHint('Cleared. Now tap two points on the gray area to hold the part (▲ fixed is selected), then add a push.'); }
+    if (name === 'clear') { selectTool('pin'); setHint('Cleared. Now tap two points near the bottom edge to hold the part (▲ fixed is selected), then add a push.'); }
     else if (autorun) start();
   }
 
@@ -160,7 +163,8 @@
     supports.forEach((t, n) => { const [i, j] = ij(n); drawSupport(X(i), Y(j), t, 1); });
     loads.forEach((d, n) => { const [i, j] = ij(n); drawLoad(X(i), Y(j), d, 1); });
     if (hover != null && !running && $('pg-own').open) {  // preview of what a click will do
-      const [i, j] = ij(hover), px = X(i), py = Y(j);
+      const hn = (tool === 'pin' || tool === 'roller') ? snapSupport(hover) : hover;
+      const [i, j] = ij(hn), px = X(i), py = Y(j);
       ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.stroke();
       if (tool === 'pin' || tool === 'roller') drawSupport(px, py, tool, 0.45);
       else if (tool === 'load') drawLoad(px, py, loadDir, 0.45);
@@ -174,11 +178,19 @@
     if (i < 0 || i > nelx || j < 0 || j > nely) return null;
     return nid(i, j);
   }
+  // Supports may only sit on the bottom edge or the left/right walls (never the top or inside):
+  // a click is moved to the nearest of those edges.
+  function snapSupport(n) {
+    if (n == null) return n;
+    const [i, j] = ij(n), dB = j, dL = i, dR = nelx - i;
+    if (dB <= dL && dB <= dR) return nid(i, 0);
+    return dL <= dR ? nid(0, j) : nid(nelx, j);
+  }
   function apply(n) {
     if (n == null) return;
     if (!$('pg-own').open) { $('pg-own').open = true; setHint(HINTS.edit); return; }
     if (running) { running = false; }
-    if (tool === 'pin' || tool === 'roller') supports.set(n, tool);
+    if (tool === 'pin' || tool === 'roller') supports.set(snapSupport(n), tool);
     else if (tool === 'load') loads.set(n, loadDir);
     else { supports.delete(n); loads.delete(n); }
     reset(); markCard(null); setHint(tool === 'erase' ? 'Removed. Press ▶ Run when ready.' : 'Added. Add more, or press ▶ Run.');
