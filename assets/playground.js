@@ -23,7 +23,7 @@
     running: (it) => `Working… step ${it}. Faded material is being removed; the orange shape is what the part needs.`,
     done: (v) => current === null
       ? `Done! This is the stiffest layout for YOUR setup with ${v}% of the material. Odd holds or pushes give odd shapes. Pick an example above to go back.`
-      : `Done! The orange shape is the stiffest layout the optimizer found with ${v}% of the material. Pick another example, or open step 3 to make your own.`,
+      : `Done! This is the stiffest layout the optimizer found with ${v}% of the material, coloured by stress: red members carry the most load. Pick another example, or open step 3 to make your own.`,
     edit: 'To change where the part is held or pushed, use step 3 below. It is open now.',
   };
   let current = 'mbb';
@@ -60,7 +60,7 @@
   }
 
   function reset() {
-    running = false; opt = null; x = null; msg = ''; dirty = true;
+    running = false; opt = null; x = null; msg = ''; dirty = true; field = null; $('pg-cbar').hidden = true;
     $('pg-run').textContent = '▶ Run'; $('pg-run').classList.add('pulse');
     stats(); draw();
   }
@@ -95,7 +95,7 @@
       $('pg-run').textContent = '▶ Run'; stats(); draw(); setHint(msg); return;
     }
     stats(); draw();
-    if (s.done) { running = false; draw(); $('pg-run').textContent = '✓ Done'; setHint(HINTS.done(Math.round(+$('pg-vol').value * 100))); return; }
+    if (s.done) { running = false; field = stressField(); showColorbar(); draw(); $('pg-run').textContent = '✓ Done'; setHint(HINTS.done(Math.round(+$('pg-vol').value * 100))); return; }
     if (s.it % 5 === 0) setHint(HINTS.running(s.it));
     // at least ~40 ms per step so the shape can be watched, but no extra wait when the solve is already slow
     setTimeout(() => requestAnimationFrame(loop), Math.max(0, 40 - (performance.now() - t0)));
@@ -201,12 +201,53 @@
   // ---------- material: densities up-sampled with bilinear interpolation, so edges are smooth curves
   const off = document.createElement('canvas'), octx = off.getContext('2d');
   function rgb(hex) { const h = hex.replace('#', ''); return [0, 2, 4].map((k) => parseInt(h.substr(k, 2), 16)); }
+  // ---------- stress result (shown once the optimizer is done), styled like an FEA contour plot
+  let view = 'stress', field = null;
+  const NB = 10;  // number of colour bands
+  const BANDS = Array.from({ length: NB }, (_, q) => hsl(240 * (1 - q / (NB - 1)), 1, 0.5));
+  function hsl(h, s, l) {
+    const f = (n) => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
+    return [f(0), f(8), f(4)].map(Math.round);
+  }
+  function stressField() {
+    // von Mises stress at each element centre, in the solid material (E0 = 1, nu = 0.3)
+    const U = opt.U, nu = 0.3, c = 1 / (1 - nu * nu), nel = nelx * nely, vm = new Float64Array(nel);
+    const dNx = [-0.5, 0.5, 0.5, -0.5], dNy = [-0.5, -0.5, 0.5, 0.5];
+    for (let j = 0; j < nely; j++) for (let i = 0; i < nelx; i++) {
+      const n0 = j * (nelx + 1) + i, ns = [n0, n0 + 1, n0 + nelx + 2, n0 + nelx + 1];
+      let ex = 0, ey = 0, g = 0;
+      for (let a = 0; a < 4; a++) {
+        const ux = U[2 * ns[a]], uy = U[2 * ns[a] + 1];
+        ex += dNx[a] * ux; ey += dNy[a] * uy; g += dNy[a] * ux + dNx[a] * uy;
+      }
+      const sx = c * (ex + nu * ey), sy = c * (nu * ex + ey), txy = c * (1 - nu) / 2 * g;
+      vm[j * nelx + i] = Math.sqrt(sx * sx - sx * sy + sy * sy + 3 * txy * txy);
+    }
+    // average onto nodes (solid elements only) so the bands follow the members smoothly
+    const nv = new Float64Array((nelx + 1) * (nely + 1)), nw = new Float64Array(nv.length), solid = [];
+    for (let j = 0; j < nely; j++) for (let i = 0; i < nelx; i++) {
+      const e = j * nelx + i; if (x[e] < 0.5) continue; solid.push(vm[e]);
+      for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const n = (j + dj) * (nelx + 1) + i + di; nv[n] += vm[e]; nw[n] += 1; }
+    }
+    for (let n = 0; n < nv.length; n++) nv[n] = nw[n] ? nv[n] / nw[n] : 0;
+    solid.sort((a, b) => a - b);
+    const top = solid.length ? solid[Math.floor(0.98 * (solid.length - 1))] : 1;  // ignore the few peak values at point loads
+    return { nv, top };
+  }
+  function showColorbar() {
+    $('pg-cbar').hidden = false;
+    $('pg-cbar-bar').innerHTML = BANDS.map((c) => `<i style="background:rgb(${c})"></i>`).join('');
+    $('pg-cbar-ticks').innerHTML = Array.from({ length: NB + 1 }, (_, q) => `<span>${q === NB ? '≥' : ''}${(q / NB).toFixed(1)}</span>`).join('');
+  }
+
   function drawMaterial(final) {
     // one sample per screen pixel (incl. retina), bilinear density, hard edge with a 1-pixel anti-aliased band
     const dpr = window.devicePixelRatio || 1, k = final ? Math.max(1, Math.round(cell * dpr)) : 3;  // cheap while running
     const W = nelx * k, H = nely * k;
     if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
     const img = octx.createImageData(W, H), d = img.data, [r, g, b] = rgb(css('--accent'));
+    const contour = final && view === 'stress' && field;
+    const nvAt = (i, j) => field.nv[Math.min(nely, Math.max(0, j)) * (nelx + 1) + Math.min(nelx, Math.max(0, i))];
     const at = (i, j) => x[Math.min(nely - 1, Math.max(0, j)) * nelx + Math.min(nelx - 1, Math.max(0, i))];
     const band = 1.5 / k;  // soft enough to hide the element grid, still a clean edge
     for (let v = 0; v < H; v++) {
@@ -215,7 +256,15 @@
         const ex = (u + 0.5) / k - 0.5, i0 = Math.floor(ex), fx = ex - i0;
         let a = (at(i0, j0) * (1 - fx) + at(i0 + 1, j0) * fx) * (1 - fy) + (at(i0, j0 + 1) * (1 - fx) + at(i0 + 1, j0 + 1) * fx) * fy;
         if (final) a = Math.min(1, Math.max(0, (a - 0.5) / (2 * band) + 0.5));  // crisp outline once done
-        const o = 4 * (v * W + u); d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255 * a;
+        const o = 4 * (v * W + u);
+        if (contour && a > 0) {
+          // nodal stress, bilinear between nodes (node grid is offset half an element from the centres)
+          const nx = (u + 0.5) / k, ny = nely - (v + 0.5) / k, ni = Math.floor(nx), nj = Math.floor(ny), gx = nx - ni, gy = ny - nj;
+          const sv = (nvAt(ni, nj) * (1 - gx) + nvAt(ni + 1, nj) * gx) * (1 - gy) + (nvAt(ni, nj + 1) * (1 - gx) + nvAt(ni + 1, nj + 1) * gx) * gy;
+          const c = BANDS[Math.min(NB - 1, Math.floor(NB * sv / field.top))];
+          d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2];
+        } else { d[o] = r; d[o + 1] = g; d[o + 2] = b; }
+        d[o + 3] = 255 * a;
       }
     }
     octx.putImageData(img, 0, 0);
@@ -228,7 +277,9 @@
     const W = nelx * cell + 2 * pad, H = nely * cell + 2 * pad;
     ctx.fillStyle = css('--panel'); ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = css('--bg-2'); ctx.fillRect(pad, pad, nelx * cell, nely * cell);
-    if (x) drawMaterial(!running && opt && opt.state.done);
+    const fin = !!(x && !running && opt && opt.state.done);
+    document.querySelectorAll('.lg-orange').forEach((e) => { e.style.display = fin && view === 'stress' ? 'none' : ''; });
+    if (x) drawMaterial(fin);
     else {
       ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.beginPath();
       const step = Math.max(1, Math.round(10 / cell));
@@ -301,6 +352,11 @@
     if (opt && opt.state.done) { reset(); }
     start();
   });
+  document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
+    view = b.dataset.view;
+    document.querySelectorAll('[data-view]').forEach((c) => c.classList.toggle('on', c === b));
+    draw();
+  }));
   $('pg-reset').addEventListener('click', () => { reset(); setHint('Back to the full block. Press ▶ Run to start again.'); });
   window.addEventListener('resize', resize);
   document.getElementById('theme-toggle')?.addEventListener('click', () => setTimeout(draw, 0));

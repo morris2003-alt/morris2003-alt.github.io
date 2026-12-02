@@ -350,3 +350,11 @@ input[type=range] { accent-color: var(--accent); width: 110px; }
 a.icon-btn.gh-btn { text-decoration: none; color: var(--text); }
 .gh-txt { font-size: .78rem; margin-left: .35rem; }
 @media (max-width: 420px) { .gh-txt { display: none; } }
+.pg-cbar { margin: .2rem 0 .8rem; }
+.pg-cbar[hidden] { display: none; }
+.pg-cbar-h { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; align-items: center; font-size: .85rem; margin-bottom: .35rem; }
+.pg-cbar-h .c-dim { color: var(--dim); }
+.pg-view { display: flex; gap: .3rem; }
+.pg-cbar-bar { display: flex; height: 12px; border-radius: 3px; overflow: hidden; border: 1px solid var(--line); }
+.pg-cbar-bar i { flex: 1; }
+.pg-cbar-ticks { display: flex; justify-content: space-between; font-family: var(--mono); font-size: .7rem; color: var(--dim); margin-top: .15rem; }

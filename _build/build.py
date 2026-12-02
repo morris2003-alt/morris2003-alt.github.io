@@ -461,11 +461,20 @@ PLAYGROUND = f"""
   <div class="pg-canvas-box"><canvas id="pg-canvas" aria-label="Design area"></canvas></div>
 
   <div class="pg-legend">
-    <span><i class="lg-mat"></i>Material kept</span>
-    <span><i class="lg-fade"></i>Being removed</span>
+    <span class="lg-orange"><i class="lg-mat"></i>Material kept</span>
+    <span class="lg-orange"><i class="lg-fade"></i>Being removed</span>
     <span><svg class="lg-svg" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L1 12 L15 12 Z" fill="var(--accent-2)"/></svg>Held, fixed</span>
     <span><svg class="lg-svg" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L1.5 11.5 L14.5 11.5 Z" fill="none" stroke="var(--accent-2)" stroke-width="1.6"/><circle cx="4.5" cy="15" r="2.3" fill="var(--accent-2)"/><circle cx="11.5" cy="15" r="2.3" fill="var(--accent-2)"/></svg>Held, can slide</span>
     <span><i class="lg-load"></i>Pushed here</span>
+  </div>
+
+  <div class="pg-cbar" id="pg-cbar" hidden>
+    <div class="pg-cbar-h">
+      <span><b>Stress</b> (von Mises, like an FEA result plot): <span class="c-dim">blue = little load, red = most load</span></span>
+      <span class="pg-view"><button class="pg-btn on" data-view="stress">Stress colors</button><button class="pg-btn" data-view="shape">Plain shape</button></span>
+    </div>
+    <div class="pg-cbar-bar" id="pg-cbar-bar"></div>
+    <div class="pg-cbar-ticks" id="pg-cbar-ticks"></div>
   </div>
 
   <div class="pg-stats">
