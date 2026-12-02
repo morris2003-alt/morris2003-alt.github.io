@@ -12,6 +12,11 @@
   let tool = 'pin', loadDir = 'down';
   const supports = new Map();  // node -> 'pin' | 'roller'
   const loads = new Map();     // node -> 'down'|'up'|'left'|'right'
+  const mag = new Map();       // node -> force in kN
+  const DEF_F = 10;           // default force per push, kN
+  let span = 12;               // span of the design area in metres (height = span / 3)
+  const hm = () => span / nelx;  // metres per element
+  const setLoad = (n, d, f) => { loads.set(n, d); mag.set(n, f ?? mag.get(n) ?? DEF_F); };
   let opt = null, running = false, x = null, msg = '', hover = null, dirty = false;
 
   const HINTS = {
@@ -40,19 +45,19 @@
   function toolHint() { setHint(tool === 'load' ? HINTS.load(loadDir) : HINTS[tool]); }
 
   function preset(name, autorun) {
-    supports.clear(); loads.clear();
+    supports.clear(); loads.clear(); mag.clear();
     if (name === 'mbb') {
       supports.set(nid(0, 0), 'pin'); supports.set(nid(nelx, 0), 'roller');
-      loads.set(nid(nelx / 2, nely), 'down');
+      setLoad(nid(nelx / 2, nely), 'down');
     } else if (name === 'cantilever') {
       for (let j = 0; j <= nely; j++) supports.set(nid(0, j), 'pin');
-      loads.set(nid(nelx, Math.round(nely / 2)), 'down');
+      setLoad(nid(nelx, Math.round(nely / 2)), 'down');
     } else if (name === 'bridge') {
       supports.set(nid(0, 0), 'pin'); supports.set(nid(nelx, 0), 'pin');
-      for (let k = 1; k <= 5; k++) loads.set(nid(Math.round(k * nelx / 6), nely), 'down');
+      for (let k = 1; k <= 5; k++) setLoad(nid(Math.round(k * nelx / 6), nely), 'down');
     } else if (name === 'arch') {
       supports.set(nid(0, 0), 'pin'); supports.set(nid(nelx, 0), 'pin');
-      loads.set(nid(nelx / 2, Math.round(nely / 3)), 'down');
+      setLoad(nid(nelx / 2, Math.round(nely / 3)), 'down');
     }
     reset(); markCard(name);
     if (name === 'clear') { selectTool('pin'); setHint('Cleared. Now tap two points near the bottom edge to hold the part (▲ fixed is selected), then add a push.'); }
@@ -62,7 +67,7 @@
   function reset() {
     running = false; opt = null; x = null; msg = ''; dirty = true; field = null; frame = null; fa = null; $('pg-cbar').hidden = true; $('pg-fa').hidden = true;
     $('pg-run').textContent = '▶ Run'; $('pg-run').classList.add('pulse');
-    stats(); draw();
+    stats(); draw(); renderTable();
   }
 
   function build() {
@@ -70,7 +75,7 @@
     const F = new Float64Array(ndof), fixed = [];
     supports.forEach((t, n) => { if (t === 'pin') fixed.push(2 * n); fixed.push(2 * n + 1); });
     const vec = { down: [0, -1], up: [0, 1], left: [-1, 0], right: [1, 0] };
-    loads.forEach((d, n) => { F[2 * n] += vec[d][0]; F[2 * n + 1] += vec[d][1]; });
+    loads.forEach((d, n) => { const f = mag.get(n) ?? DEF_F; F[2 * n] += f * vec[d][0]; F[2 * n + 1] += f * vec[d][1]; });
     if (!loads.size) { msg = 'Add at least one push: choose an arrow in step 3 and tap the gray area.'; return null; }
     if (fixed.length < 3) { msg = 'Hold the part in at least two places (or fix one edge), then press ▶ Run.'; return null; }
     return TopOpt.create({ nelx, nely, F, fixed, volfrac: +$('pg-vol').value, rmin: +$('pg-rmin').value,
@@ -186,6 +191,16 @@
       }
       k = e + 1;
     }
+  }
+  function drawLoads() {  // arrows plus their size, like load labels in an FEA model
+    loads.forEach((d, n) => {
+      const [i, j] = ij(n), px = X(i), py = Y(j); drawLoad(px, py, d, 1);
+      const L = Math.min(34, pad - 6), v = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] }[d];
+      ctx.font = '600 11px JetBrains Mono, monospace'; ctx.fillStyle = css('--red');
+      ctx.textAlign = v[0] ? 'center' : 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(fmt(mag.get(n) ?? DEF_F) + ' kN', px - v[0] * (L + 4) + (v[0] ? 0 : 6), py - v[1] * (L * 0.6) - (v[0] ? 10 : 0));
+      ctx.textAlign = 'start'; ctx.textBaseline = 'alphabetic';
+    });
   }
   function drawLoad(px, py, d, alpha) {
     const L = Math.min(34, pad - 6), v = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] }[d];
@@ -421,7 +436,8 @@
     supports.forEach((t, n) => { const [i, j] = ij(n); nodes.forEach((p, q) => { if (Math.hypot(p[0] - i, p[1] - j) < 0.35) { fixed.add(3 * q + 1); if (t === 'pin') fixed.add(3 * q); bcNode.push(q); } }); });
     const vec = { down: [0, -1], up: [0, 1], left: [-1, 0], right: [1, 0] }; let Fx = 0, Fy = 0;
     loads.forEach((d, n) => { const [i, j] = ij(n); const q = nodes.findIndex((p) => Math.hypot(p[0] - i, p[1] - j) < 0.35);
-      if (q >= 0) { F[3 * q] += vec[d][0]; F[3 * q + 1] += vec[d][1]; Fx += vec[d][0]; Fy += vec[d][1]; } });
+      const f = mag.get(n) ?? DEF_F;
+      if (q >= 0) { F[3 * q] += f * vec[d][0]; F[3 * q + 1] += f * vec[d][1]; Fx += f * vec[d][0]; Fy += f * vec[d][1]; } });
     // 5. solve (Gaussian elimination); a near-zero pivot means part of the frame can move freely
     const free = []; for (let q = 0; q < nd; q++) if (!fixed.has(q)) free.push(q);
     const n = free.length, M = free.map((r) => Float64Array.from(free.map((c) => K[r][c]))), rhs = Float64Array.from(free.map((r) => F[r]));
@@ -441,7 +457,7 @@
     const res = local.map(({ k, T, dof, L }) => {
       const ug = dof.map((d) => U[d]), ul = T.map((row) => row.reduce((acc, v, q) => acc + v * ug[q], 0));
       const f = k.map((row) => row.reduce((acc, v, q) => acc + v * ul[q], 0));
-      return { N: -f[0], V: f[1], M1: -f[2], M2: f[5], L };
+      return { N: -f[0], V: f[1], M1: -f[2] * hm(), M2: f[5] * hm(), L };  // M in kN*m (lengths were in elements)
     });
     // reactions for the equilibrium check
     let Rx = 0, Ry = 0;
@@ -489,12 +505,12 @@
       }
       ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
     });
-    drawSupports(); loads.forEach((d, n) => { const [i, j] = ij(n); drawLoad(X(i), Y(j), d, 1); });
+    drawSupports(); drawLoads();
     if (where) {  // label the largest value, like the MAX tag in a beam diagram
       const [e, t] = where, [a, b] = fa.els[e], A = fa.nodes[a], B = fa.nodes[b], v = faVal(fa.res[e], t);
       const px = X(A[0] + (B[0] - A[0]) * t), py = Y(A[1] + (B[1] - A[1]) * t);
       ctx.font = '600 12px JetBrains Mono, monospace'; ctx.fillStyle = css('--text'); ctx.textAlign = 'center';
-      ctx.fillText('max ' + v.toFixed(2), px, py - 8); ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill(); ctx.textAlign = 'start';
+      ctx.fillText('max ' + v.toFixed(2) + (faQty === 'M' ? ' kN·m' : ' kN'), px, py - 8); ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill(); ctx.textAlign = 'start';
     }
     ctx = keep;
     // colour bar and summary
@@ -505,9 +521,9 @@
     const P = Math.hypot(fa.Fx, fa.Fy);
     const ok = Math.abs(fa.Rx + fa.Fx) < 1e-3 * Math.max(1, P) && Math.abs(fa.Ry + fa.Fy) < 1e-3 * Math.max(1, P);
     $('fa-sum').innerHTML = [
-      `<span>${fa.els.length} beam elements, ${fa.nodes.length} nodes. Member depth ${Math.min(...fa.depth).toFixed(1)}–${Math.max(...fa.depth).toFixed(1)} (element widths).</span>`,
-      `<span>Max |M| = <b>${mx((r) => Math.max(Math.abs(r.M1), Math.abs(r.M2))).toFixed(2)}</b> &nbsp; Max |V| = <b>${mx((r) => Math.abs(r.V)).toFixed(2)}</b> &nbsp; Max N = <b>${Nmax.toFixed(2)}</b> ${Nmax < 0 ? '(compression)' : '(tension)'}</span>`,
-      `<span class="${ok ? 'ok' : 'warn'}">Equilibrium check: loads ΣFx = ${fa.Fx.toFixed(2)}, ΣFy = ${fa.Fy.toFixed(2)}; support reactions ΣRx = ${fa.Rx.toFixed(2)}, ΣRy = ${fa.Ry.toFixed(2)} ${ok ? '✓' : '✗'}</span>`,
+      `<span>${fa.els.length} beam elements, ${fa.nodes.length} nodes. Member depth ${(Math.min(...fa.depth) * hm()).toFixed(2)}–${(Math.max(...fa.depth) * hm()).toFixed(2)} m.</span>`,
+      `<span>Max |M| = <b>${mx((r) => Math.max(Math.abs(r.M1), Math.abs(r.M2))).toFixed(2)} kN·m</b> &nbsp; Max |V| = <b>${mx((r) => Math.abs(r.V)).toFixed(2)} kN</b> &nbsp; Max N = <b>${Nmax.toFixed(2)} kN</b> ${Nmax < 0 ? '(compression)' : '(tension)'}</span>`,
+      `<span class="${ok ? 'ok' : 'warn'}">Equilibrium check: loads ΣFx = ${fa.Fx.toFixed(2)} kN, ΣFy = ${fa.Fy.toFixed(2)} kN; support reactions ΣRx = ${fa.Rx.toFixed(2)} kN, ΣRy = ${fa.Ry.toFixed(2)} kN ${ok ? '✓' : '✗'}</span>`,
       fa.unstable ? '<span class="warn">⚠ Part of this frame can move freely (for example, held only by sliding supports). Add a ▲ fixed hold under it; the numbers above are not reliable.</span>' : '',
     ].join('');
   }
@@ -585,7 +601,7 @@
     ctx.setLineDash([4, 4]); ctx.strokeStyle = css('--dim'); ctx.lineWidth = 1;
     ctx.strokeRect(pad + 0.5, pad + 0.5, nelx * cell - 1, nely * cell - 1); ctx.setLineDash([]);
     drawSupports();
-    loads.forEach((d, n) => { const [i, j] = ij(n); drawLoad(X(i), Y(j), d, 1); });
+    drawLoads();
     if (hover != null && !running && $('pg-own').open) {  // preview of what a click will do
       const hn = (tool === 'pin' || tool === 'roller') ? snapSupport(hover) : hover;
       const [i, j] = ij(hn), px = X(i), py = Y(j);
@@ -612,8 +628,8 @@
     if (!$('pg-own').open) { $('pg-own').open = true; setHint(HINTS.edit); return; }
     if (running) { running = false; }
     if (tool === 'pin' || tool === 'roller') supports.set(snapSupport(n), tool);
-    else if (tool === 'load') loads.set(n, loadDir);
-    else { supports.delete(n); loads.delete(n); }
+    else if (tool === 'load') setLoad(n, loadDir);
+    else { supports.delete(n); loads.delete(n); mag.delete(n); }
     reset(); markCard(null); setHint(tool === 'erase' ? 'Removed. Press ▶ Run when ready.' : 'Added. Add more, or press ▶ Run.');
   }
   let painting = false;
@@ -647,6 +663,90 @@
     if (opt && opt.state.done) { reset(); }
     start();
   });
+
+  // ---------- exact values table (step 3): positions in metres, forces in kN
+  const DIRS = { down: '↓ down', up: '↑ up', left: '← left', right: '→ right' };
+  const fmt = (v) => (+v.toFixed(2)).toString();
+  function renderTable() {
+    const tb = $('pg-tbl'); if (!tb) return;
+    $('pg-grid-note').textContent = `height ${fmt(span / 3)} m · grid ${fmt(hm())} m · positions snap to the grid`;
+    const rows = [];
+    // holds: single points are editable; a run (fixed edge) is one row
+    const runs = [], done = new Set();
+    supports.forEach((t, n) => {
+      if (done.has(n)) return;
+      const [i, j] = ij(n);
+      if (i === 0 || i === nelx) {  // side wall run
+        const js = []; for (let q = 0; q <= nely; q++) if (supports.has(nid(i, q))) js.push(q);
+        if (js.length > 2) { js.forEach((q) => done.add(nid(i, q))); runs.push({ kind: 'wall', i, js }); return; }
+      }
+      if (j === 0) {
+        let a = i, b = i; while (supports.has(nid(a - 1, 0))) a--; while (supports.has(nid(b + 1, 0))) b++;
+        if (b - a >= 2) { for (let q = a; q <= b; q++) done.add(nid(q, 0)); runs.push({ kind: 'edge', a, b, t }); return; }
+      }
+      done.add(n); runs.push({ kind: 'point', n, t, i, j });
+    });
+    runs.sort((p, q) => (p.i ?? p.a ?? 0) - (q.i ?? q.a ?? 0));
+    runs.forEach((r, k) => {
+      if (r.kind === 'point') rows.push(`<tr data-s="${r.n}"><td>Hold ${k + 1}</td><td><select data-k="type"><option value="pin"${r.t === 'pin' ? ' selected' : ''}>▲ fixed</option><option value="roller"${r.t === 'roller' ? ' selected' : ''}>△ can slide</option></select></td>
+        <td>x = <input type="number" data-k="x" step="0.1" value="${fmt(r.i * hm())}"> m</td><td></td><td></td><td><button class="del" data-del="s" title="Remove">✕</button></td></tr>`);
+      else if (r.kind === 'wall') rows.push(`<tr data-wall="${r.i}"><td>Hold ${k + 1}</td><td colspan="4">▲ fixed wall at x = ${fmt(r.i * hm())} m, y = ${fmt(r.js[0] * hm())}–${fmt(r.js[r.js.length - 1] * hm())} m</td><td><button class="del" data-del="wall" title="Remove">✕</button></td></tr>`);
+      else rows.push(`<tr data-edge="${r.a},${r.b}"><td>Hold ${k + 1}</td><td colspan="4">${r.t === 'pin' ? '▲ fixed' : '△ can slide'} along the bottom, x = ${fmt(r.a * hm())}–${fmt(r.b * hm())} m</td><td><button class="del" data-del="edge" title="Remove">✕</button></td></tr>`);
+    });
+    let k = 0;
+    loads.forEach((d, n) => {
+      const [i, j] = ij(n); k++;
+      rows.push(`<tr data-l="${n}"><td>Push ${k}</td><td><select data-k="dir">${Object.entries(DIRS).map(([v, t]) => `<option value="${v}"${v === d ? ' selected' : ''}>${t}</option>`).join('')}</select></td>
+        <td>x = <input type="number" data-k="x" step="0.1" value="${fmt(i * hm())}"> m</td>
+        <td>y = <input type="number" data-k="y" step="0.1" value="${fmt(j * hm())}"> m</td>
+        <td>F = <input type="number" data-k="f" step="1" min="0" value="${fmt(mag.get(n) ?? DEF_F)}"> kN</td><td><button class="del" data-del="l" title="Remove">✕</button></td></tr>`);
+    });
+    tb.innerHTML = rows.join('') || '<tr><td colspan="6">No holds or pushes yet. Use the buttons below or tap the drawing.</td></tr>';
+    // distances between neighbouring single holds on the bottom edge
+    const xs = runs.filter((r) => r.kind === 'point' && r.j === 0).map((r) => r.i * hm()).sort((a, b) => a - b);
+    $('pg-gaps').textContent = xs.length > 1 ? 'Distance between holds: ' + xs.slice(1).map((v, q) => fmt(v - xs[q]) + ' m').join(', ') : '';
+  }
+  const gi = (m) => Math.min(nelx, Math.max(0, Math.round(m / hm())));
+  const gj = (m) => Math.min(nely, Math.max(0, Math.round(m / hm())));
+  function edited() { markCard(null); reset(); setHint('Updated. Press ▶ Run.'); }
+  $('pg-tbl').addEventListener('change', (e) => {
+    const el = e.target, tr = el.closest('tr'); if (!tr) return;
+    if (tr.dataset.s) {
+      const n = +tr.dataset.s, t = supports.get(n); supports.delete(n);
+      if (el.dataset.k === 'type') supports.set(n, el.value);
+      else supports.set(nid(gi(+el.value), 0), t);
+    } else if (tr.dataset.l) {
+      const n = +tr.dataset.l, d = loads.get(n), f = mag.get(n) ?? DEF_F, [i, j] = ij(n);
+      if (el.dataset.k === 'dir') loads.set(n, el.value);
+      else if (el.dataset.k === 'f') mag.set(n, Math.max(0, +el.value || 0));
+      else {
+        loads.delete(n); mag.delete(n);
+        const nn = el.dataset.k === 'x' ? nid(gi(+el.value), j) : nid(i, gj(+el.value));
+        setLoad(nn, d, f);
+      }
+    }
+    edited();
+  });
+  $('pg-tbl').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-del]'); if (!b) return;
+    const tr = b.closest('tr');
+    if (tr.dataset.s) supports.delete(+tr.dataset.s);
+    else if (tr.dataset.l) { loads.delete(+tr.dataset.l); mag.delete(+tr.dataset.l); }
+    else if (tr.dataset.wall) { const i = +tr.dataset.wall; for (let q = 0; q <= nely; q++) supports.delete(nid(i, q)); }
+    else if (tr.dataset.edge) { const [a, c] = tr.dataset.edge.split(',').map(Number); for (let q = a; q <= c; q++) supports.delete(nid(q, 0)); }
+    edited();
+  });
+  document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.add === 'support') {
+      let i = Math.round(nelx / 2); for (let q = 0; q <= nelx && supports.has(nid(i, 0)); q++) i = (i + 7) % (nelx + 1);
+      supports.set(nid(i, 0), 'pin');
+    } else {
+      let i = Math.round(nelx / 2); for (let q = 0; q <= nelx && loads.has(nid(i, nely)); q++) i = (i + 7) % (nelx + 1);
+      setLoad(nid(i, nely), 'down');
+    }
+    edited();
+  }));
+  $('pg-span').addEventListener('change', (e) => { span = Math.min(200, Math.max(1, +e.target.value || 12)); e.target.value = span; renderTable(); if (fa) drawFA(); });
   document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => {
     view = b.dataset.view;
     document.querySelectorAll('[data-view]').forEach((c) => c.classList.toggle('on', c === b));

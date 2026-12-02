@@ -487,7 +487,7 @@ PLAYGROUND = f"""
   <div class="pg-fa" id="pg-fa" hidden>
     <div class="pg-sec-h"><span class="pg-num">+</span> Internal forces: shear force and bending moment</div>
     <p class="pg-fa-note">The line model above is analysed again as a 2D frame: every line is a beam element (axial, shear and
-      bending), its depth is measured from the optimized shape, and every push is a force of 1. The diagrams are drawn along
+      bending), its depth is measured from the optimized shape, and the forces and lengths are the ones in step 3 (kN, m). The diagrams are drawn along
       the members like a beam diagram in MIDAS Civil. Joints and sections come from the drawing, so treat the numbers as an
       illustration, not a design check.</p>
     <div class="pg-fa-bar">
@@ -506,6 +506,7 @@ PLAYGROUND = f"""
       <li>Choose a <b>Hold</b> tool and tap two points near the bottom edge (or drag along it). Holds always drop onto the bottom edge.</li>
       <li>Choose a <b>Push</b> arrow and tap where the force goes.</li>
       <li>Press <b>▶ Run</b>.</li>
+      <li>For exact values, type the positions (m) and forces (kN) in the table below.</li>
     </ol>
     <div class="pg-toolrow">
       <div class="pg-group"><span class="pg-label">Hold</span>
@@ -524,6 +525,17 @@ PLAYGROUND = f"""
       </div>
       <div class="pg-group"><span class="pg-label">Material allowed</span>
         <input type="range" id="pg-vol" min="0.2" max="0.6" step="0.05" value="0.3" aria-label="Material allowed" /><span id="pg-vol-v" class="pg-val">30%</span>
+      </div>
+    </div>
+    <div class="pg-tbl-wrap">
+      <div class="pg-tbl-h"><b>Exact positions and forces</b>
+        <label>span <input type="number" id="pg-span" value="12" min="1" max="200" step="0.5" /> m</label>
+        <span class="c-dim" id="pg-grid-note"></span></div>
+      <table class="pg-tbl" id="pg-tbl"></table>
+      <div class="pg-tbl-foot">
+        <button class="pg-btn" data-add="support">+ add hold</button>
+        <button class="pg-btn" data-add="load">+ add push</button>
+        <span class="c-dim" id="pg-gaps"></span>
       </div>
     </div>
     <details class="pg-adv">
