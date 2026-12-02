@@ -456,7 +456,7 @@ PLAYGROUND = f"""
     </div>
   </div>
 
-  <div class="pg-custom" id="pg-custom" hidden>✎ Your own setup — not one of the examples above. Holds go on the bottom edge or the side walls. Pick an example to go back.</div>
+  <div class="pg-custom" id="pg-custom" hidden>✎ Your own setup — not one of the examples above. Holds always sit on the bottom edge. Pick an example to go back.</div>
   <div class="pg-canvas-box"><canvas id="pg-canvas" aria-label="Design area"></canvas></div>
 
   <div class="pg-legend">
@@ -478,7 +478,7 @@ PLAYGROUND = f"""
     <summary><span class="pg-num">3</span> Make your own (optional)</summary>
     <ol class="pg-howto">
       <li>Press <b>Clear all</b>.</li>
-      <li>Choose a <b>Hold</b> tool and tap two points near the bottom edge (or drag along it). Holds snap to the bottom edge or a side wall.</li>
+      <li>Choose a <b>Hold</b> tool and tap two points near the bottom edge (or drag along it). Holds always drop onto the bottom edge.</li>
       <li>Choose a <b>Push</b> arrow and tap where the force goes.</li>
       <li>Press <b>▶ Run</b>.</li>
     </ol>

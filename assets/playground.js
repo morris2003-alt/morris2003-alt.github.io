@@ -15,8 +15,8 @@
   let opt = null, running = false, x = null, msg = '', hover = null, dirty = false;
 
   const HINTS = {
-    pin: '▲ fixed: tap near the bottom edge or a side wall. That point will not move. Drag along an edge to fix the whole edge.',
-    roller: '△ can slide: tap near the bottom edge or a side wall. It can slide left and right, but not up or down.',
+    pin: '▲ fixed: tap anywhere; it drops onto the bottom edge. That point will not move. Drag sideways to fix a stretch of the edge.',
+    roller: '△ can slide: tap anywhere; it drops onto the bottom edge. It can slide left and right, but not up or down.',
     load: (d) => `Push ${{ down: '↓', up: '↑', left: '←', right: '→' }[d]}: tap the point where the force pushes.`,
     erase: '✕ Erase: tap a hold or a push arrow to remove it.',
     ready: 'Ready. Press ▶ Run.',
@@ -178,13 +178,10 @@
     if (i < 0 || i > nelx || j < 0 || j > nely) return null;
     return nid(i, j);
   }
-  // Supports may only sit on the bottom edge or the left/right walls (never the top or inside):
-  // a click is moved to the nearest of those edges.
+  // Supports may only sit on the bottom edge: a click anywhere drops straight down onto it.
   function snapSupport(n) {
     if (n == null) return n;
-    const [i, j] = ij(n), dB = j, dL = i, dR = nelx - i;
-    if (dB <= dL && dB <= dR) return nid(i, 0);
-    return dL <= dR ? nid(0, j) : nid(nelx, j);
+    return nid(ij(n)[0], 0);
   }
   function apply(n) {
     if (n == null) return;
