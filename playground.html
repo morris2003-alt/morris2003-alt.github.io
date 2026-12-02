@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-<link rel="stylesheet" href="assets/style.css?v=202612030043" />
+<link rel="stylesheet" href="assets/style.css?v=202612030047" />
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body>
@@ -77,6 +77,18 @@
     <div class="pg-cbar-ticks" id="pg-cbar-ticks"></div>
   </div>
 
+  <div class="pg-tbl-wrap" id="pg-tbl-wrap">
+    <div class="pg-tbl-h"><b>Loads and supports — type exact values</b>
+      <label>span <input type="number" id="pg-span" value="12" min="1" max="200" step="0.5" /> m</label>
+      <span class="c-dim" id="pg-grid-note"></span></div>
+    <table class="pg-tbl" id="pg-tbl"></table>
+    <div class="pg-tbl-foot">
+      <button class="pg-btn" data-add="support">+ add hold</button>
+      <button class="pg-btn" data-add="load">+ add push</button>
+      <span class="c-dim" id="pg-gaps"></span>
+    </div>
+  </div>
+
   <div class="pg-stats">
     <span>step <b id="pg-it">0</b></span>
     <span>material used <b id="pg-v">–</b></span>
@@ -87,7 +99,7 @@
   <div class="pg-fa" id="pg-fa" hidden>
     <div class="pg-sec-h"><span class="pg-num">+</span> Internal forces: shear force and bending moment</div>
     <p class="pg-fa-note">The line model above is analysed again as a 2D frame: every line is a beam element (axial, shear and
-      bending), its depth is measured from the optimized shape, and the forces and lengths are the ones in step 3 (kN, m). The diagrams are drawn along
+      bending), its depth is measured from the optimized shape, and the forces and lengths are the ones in the “Loads and supports” table (kN, m). The diagrams are drawn along
       the members like a beam diagram in MIDAS Civil. Joints and sections come from the drawing, so treat the numbers as an
       illustration, not a design check.</p>
     <div class="pg-fa-bar">
@@ -106,7 +118,7 @@
       <li>Choose a <b>Hold</b> tool and tap two points near the bottom edge (or drag along it). Holds always drop onto the bottom edge.</li>
       <li>Choose a <b>Push</b> arrow and tap where the force goes.</li>
       <li>Press <b>▶ Run</b>.</li>
-      <li>For exact values, type the positions (m) and forces (kN) in the table below.</li>
+      <li>For exact values, type the positions (m) and forces (kN) in the “Loads and supports” table under the drawing.</li>
     </ol>
     <div class="pg-toolrow">
       <div class="pg-group"><span class="pg-label">Hold</span>
@@ -125,17 +137,6 @@
       </div>
       <div class="pg-group"><span class="pg-label">Material allowed</span>
         <input type="range" id="pg-vol" min="0.2" max="0.6" step="0.05" value="0.3" aria-label="Material allowed" /><span id="pg-vol-v" class="pg-val">30%</span>
-      </div>
-    </div>
-    <div class="pg-tbl-wrap">
-      <div class="pg-tbl-h"><b>Exact positions and forces</b>
-        <label>span <input type="number" id="pg-span" value="12" min="1" max="200" step="0.5" /> m</label>
-        <span class="c-dim" id="pg-grid-note"></span></div>
-      <table class="pg-tbl" id="pg-tbl"></table>
-      <div class="pg-tbl-foot">
-        <button class="pg-btn" data-add="support">+ add hold</button>
-        <button class="pg-btn" data-add="load">+ add push</button>
-        <span class="c-dim" id="pg-gaps"></span>
       </div>
     </div>
     <details class="pg-adv">
@@ -187,6 +188,6 @@
   <input id="pal-input" type="text" placeholder="Type a command, e.g. cd ~/projects" autocomplete="off" />
   <div class="pal-list" id="pal-list"></div>
 </div></div>
-<script src="assets/main.js?v=202612030043"></script><script src="assets/topopt.js?v=202612030043"></script><script src="assets/playground.js?v=202612030043"></script>
+<script src="assets/main.js?v=202612030047"></script><script src="assets/topopt.js?v=202612030047"></script><script src="assets/playground.js?v=202612030047"></script>
 </body>
 </html>

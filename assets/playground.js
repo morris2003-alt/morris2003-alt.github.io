@@ -708,7 +708,7 @@
   }
   const gi = (m) => Math.min(nelx, Math.max(0, Math.round(m / hm())));
   const gj = (m) => Math.min(nely, Math.max(0, Math.round(m / hm())));
-  function edited() { markCard(null); reset(); setHint('Updated. Press ▶ Run.'); }
+  function edited() { markCard(null); reset(); start(); }  // re-run right away with the typed values
   $('pg-tbl').addEventListener('change', (e) => {
     const el = e.target, tr = el.closest('tr'); if (!tr) return;
     if (tr.dataset.s) {
