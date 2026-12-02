@@ -94,7 +94,7 @@
       $('pg-run').textContent = '▶ Run'; stats(); draw(); setHint(msg); return;
     }
     stats(); draw();
-    if (s.done) { running = false; $('pg-run').textContent = '✓ Done'; setHint(HINTS.done(Math.round(+$('pg-vol').value * 100))); return; }
+    if (s.done) { running = false; draw(); $('pg-run').textContent = '✓ Done'; setHint(HINTS.done(Math.round(+$('pg-vol').value * 100))); return; }
     if (s.it % 5 === 0) setHint(HINTS.running(s.it));
     setTimeout(() => requestAnimationFrame(loop), 40);  // slow enough to watch the shape form
   }
@@ -109,7 +109,7 @@
   }
 
   // ---------- drawing
-  let cell = 8, pad = 30;
+  let cell = 8, pad = 44;
   function resize() {
     const w = cv.parentElement.clientWidth;
     cell = Math.max(3, Math.floor((w - 2 * pad) / nelx));
@@ -122,45 +122,116 @@
   }
   const X = (i) => pad + i * cell, Y = (j) => pad + (nely - j) * cell;
 
-  function drawSupport(px, py, t, alpha) {
-    const s = 8; ctx.globalAlpha = alpha;
-    ctx.fillStyle = css('--accent-2'); ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.8;
-    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - s, py + s * 1.4); ctx.lineTo(px + s, py + s * 1.4); ctx.closePath();
-    if (t === 'pin') ctx.fill();
-    else { ctx.stroke(); ctx.beginPath(); ctx.arc(px - 4, py + s * 1.4 + 4, 2.6, 0, 7); ctx.arc(px + 4, py + s * 1.4 + 4, 2.6, 0, 7); ctx.fill(); }
+  // ---------- symbols (drawn like a statics textbook: triangle + hatched ground, roller on wheels)
+  function hatch(x0, y0, x1, y1, nx, ny, alpha) {
+    // ground line from (x0,y0) to (x1,y1) with short diagonal ticks on the side (nx,ny) points to
+    ctx.globalAlpha = alpha; ctx.strokeStyle = css('--accent-2'); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    const L = Math.hypot(x1 - x0, y1 - y0), tx = (x1 - x0) / (L || 1), ty = (y1 - y0) / (L || 1);
+    ctx.lineWidth = 1; ctx.beginPath();
+    for (let d = 3; d <= L; d += 5) {
+      const bx = x0 + tx * d, by = y0 + ty * d;
+      ctx.moveTo(bx, by); ctx.lineTo(bx + nx * 5 - tx * 4, by + ny * 5 - ty * 4);
+    }
+    ctx.stroke(); ctx.globalAlpha = 1;
+  }
+  const TS = 10, TH = 15;  // triangle half-width and height
+  function drawSupport(px, py, t, alpha, ground = true) {
+    const c = css('--accent-2');
+    ctx.globalAlpha = alpha; ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px - TS, py + TH); ctx.lineTo(px + TS, py + TH); ctx.closePath();
+    ctx.fillStyle = t === 'pin' ? c : css('--panel'); ctx.fill();
+    ctx.strokeStyle = c; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(px, py, 2.4, 0, 7); ctx.fill();  // hinge
+    let gy = py + TH + 2;
+    if (t === 'roller') {
+      ctx.beginPath(); ctx.arc(px - 4.5, py + TH + 3.5, 3, 0, 7); ctx.arc(px + 4.5, py + TH + 3.5, 3, 0, 7); ctx.fill();
+      gy = py + TH + 8;
+    }
     ctx.globalAlpha = 1;
+    if (ground) hatch(px - TS - 3, gy, px + TS + 3, gy, 0, 1, alpha);
+  }
+  function drawSupports() {
+    // side walls (only the cantilever example uses them): one hatched wall per contiguous run
+    for (const side of [0, nelx]) {
+      const js = []; for (let j = 0; j <= nely; j++) if (supports.has(nid(side, j)) && (j > 0 || supports.has(nid(side, 1)))) js.push(j);
+      if (js.length < 2) continue;
+      const x0 = X(side) + (side === 0 ? -2 : 2), dir = side === 0 ? -1 : 1;
+      ctx.fillStyle = css('--accent-2'); ctx.globalAlpha = 0.9;
+      ctx.fillRect(Math.min(x0, x0 + dir * 3), Y(js[js.length - 1]), 3, Y(js[0]) - Y(js[js.length - 1]));
+      ctx.globalAlpha = 1;
+      hatch(x0 + dir * 3, Y(js[0]) + 4, x0 + dir * 3, Y(js[js.length - 1]) - 4, dir, 0, 1);
+    }
+    // bottom edge: contiguous runs share one ground line
+    const bottom = []; for (let i = 0; i <= nelx; i++) {
+      const t = supports.get(nid(i, 0));
+      if (t && !((i === 0 || i === nelx) && supports.has(nid(i, 1)))) bottom.push([i, t]);
+    }
+    let k = 0;
+    while (k < bottom.length) {
+      let e = k; while (e + 1 < bottom.length && bottom[e + 1][0] === bottom[e][0] + 1) e++;
+      const run = bottom.slice(k, e + 1);
+      if (run.length === 1) drawSupport(X(run[0][0]), Y(0), run[0][1], 1);
+      else {
+        const gap = Math.max(1, Math.ceil((2 * TS + 4) / cell)); let last = -1e9, roller = false;
+        run.forEach(([i, t], q) => {
+          if (q === 0 || q === run.length - 1 || i - last >= gap) { if (q === run.length - 1 && i - last < gap && q > 0) return; drawSupport(X(i), Y(0), t, 1, false); last = i; }
+          if (t === 'roller') roller = true;
+        });
+        const gy = Y(0) + TH + (roller ? 8 : 2);
+        hatch(X(run[0][0]) - TS - 3, gy, X(run[run.length - 1][0]) + TS + 3, gy, 0, 1, 1);
+      }
+      k = e + 1;
+    }
   }
   function drawLoad(px, py, d, alpha) {
-    const L = 24, v = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] }[d];
-    const sx = px - v[0] * L, sy = py - v[1] * L;
-    ctx.globalAlpha = alpha; ctx.strokeStyle = css('--red'); ctx.fillStyle = css('--red'); ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px - v[0] * 6, py - v[1] * 6); ctx.stroke();
+    const L = 34, v = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] }[d];
+    const sx = px - v[0] * L, sy = py - v[1] * L, c = css('--red');
+    ctx.globalAlpha = alpha; ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px - v[0] * 10, py - v[1] * 10); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(px, py);
-    ctx.lineTo(px - v[0] * 9 - v[1] * 5.5, py - v[1] * 9 + v[0] * 5.5);
-    ctx.lineTo(px - v[0] * 9 + v[1] * 5.5, py - v[1] * 9 - v[0] * 5.5); ctx.closePath(); ctx.fill();
-    ctx.globalAlpha = 1;
+    ctx.lineTo(px - v[0] * 12 - v[1] * 7, py - v[1] * 12 + v[0] * 7);
+    ctx.lineTo(px - v[0] * 12 + v[1] * 7, py - v[1] * 12 - v[0] * 7); ctx.closePath(); ctx.fill();
+    ctx.lineCap = 'butt'; ctx.globalAlpha = 1;
+  }
+
+  // ---------- material: densities up-sampled with bilinear interpolation, so edges are smooth curves
+  const off = document.createElement('canvas'), octx = off.getContext('2d');
+  function rgb(hex) { const h = hex.replace('#', ''); return [0, 2, 4].map((k) => parseInt(h.substr(k, 2), 16)); }
+  function drawMaterial(final) {
+    const k = Math.min(8, Math.max(2, Math.round(cell))), W = nelx * k, H = nely * k;
+    if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
+    const img = octx.createImageData(W, H), d = img.data, [r, g, b] = rgb(css('--accent'));
+    const at = (i, j) => x[Math.min(nely - 1, Math.max(0, j)) * nelx + Math.min(nelx - 1, Math.max(0, i))];
+    for (let v = 0; v < H; v++) {
+      const ey = nely - 1 - ((v + 0.5) / k - 0.5), j0 = Math.floor(ey), fy = ey - j0;
+      for (let u = 0; u < W; u++) {
+        const ex = (u + 0.5) / k - 0.5, i0 = Math.floor(ex), fx = ex - i0;
+        let a = (at(i0, j0) * (1 - fx) + at(i0 + 1, j0) * fx) * (1 - fy) + (at(i0, j0 + 1) * (1 - fx) + at(i0 + 1, j0 + 1) * fx) * fy;
+        if (final) { a = Math.min(1, Math.max(0, (a - 0.3) / 0.4)); a = a * a * (3 - 2 * a); }  // crisp edge once done
+        const o = 4 * (v * W + u); d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255 * a;
+      }
+    }
+    octx.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(off, pad, pad, nelx * cell, nely * cell);
   }
 
   function draw() {
     const W = nelx * cell + 2 * pad, H = nely * cell + 2 * pad;
     ctx.fillStyle = css('--panel'); ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = css('--bg-2'); ctx.fillRect(pad, pad, nelx * cell, nely * cell);
-    if (x) {
-      ctx.fillStyle = css('--accent');
-      for (let j = 0; j < nely; j++) for (let i = 0; i < nelx; i++) {
-        const a = x[j * nelx + i]; if (a < 0.02) continue;
-        ctx.globalAlpha = a; ctx.fillRect(X(i), Y(j + 1), cell + 0.5, cell + 0.5);
-      }
-      ctx.globalAlpha = 1;
-    } else {
+    if (x) drawMaterial(!running && opt && opt.state.done);
+    else {
       ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.beginPath();
       const step = Math.max(1, Math.round(10 / cell));
       for (let i = 0; i <= nelx; i += step) { ctx.moveTo(X(i), Y(0)); ctx.lineTo(X(i), Y(nely)); }
       for (let j = 0; j <= nely; j += step) { ctx.moveTo(X(0), Y(j)); ctx.lineTo(X(nelx), Y(j)); }
       ctx.stroke();
     }
-    ctx.strokeStyle = css('--dim'); ctx.lineWidth = 1; ctx.strokeRect(pad, pad, nelx * cell, nely * cell);
-    supports.forEach((t, n) => { const [i, j] = ij(n); drawSupport(X(i), Y(j), t, 1); });
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = css('--dim'); ctx.lineWidth = 1;
+    ctx.strokeRect(pad + 0.5, pad + 0.5, nelx * cell - 1, nely * cell - 1); ctx.setLineDash([]);
+    drawSupports();
     loads.forEach((d, n) => { const [i, j] = ij(n); drawLoad(X(i), Y(j), d, 1); });
     if (hover != null && !running && $('pg-own').open) {  // preview of what a click will do
       const hn = (tool === 'pin' || tool === 'roller') ? snapSupport(hover) : hover;
