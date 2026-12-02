@@ -484,6 +484,21 @@ PLAYGROUND = f"""
     <span id="pg-msg" class="pg-msg"></span>
   </div>
 
+  <div class="pg-fa" id="pg-fa" hidden>
+    <div class="pg-sec-h"><span class="pg-num">+</span> Internal forces: shear force and bending moment</div>
+    <p class="pg-fa-note">The line model above is analysed again as a 2D frame: every line is a beam element (axial, shear and
+      bending), its depth is measured from the optimized shape, and every push is a force of 1. The diagrams are drawn along
+      the members like a beam diagram in MIDAS Civil. Joints and sections come from the drawing, so treat the numbers as an
+      illustration, not a design check.</p>
+    <div class="pg-fa-bar">
+      <span class="pg-view"><button class="pg-btn on" data-fa="M">Bending moment M</button><button class="pg-btn" data-fa="V">Shear force V</button><button class="pg-btn" data-fa="N">Axial force N</button></span>
+    </div>
+    <div class="pg-canvas-box"><canvas id="fa-canvas" aria-label="Internal force diagram"></canvas></div>
+    <div class="pg-cbar-bar" id="fa-cbar"></div>
+    <div class="pg-cbar-ticks" id="fa-ticks"></div>
+    <div class="pg-fa-sum" id="fa-sum"></div>
+  </div>
+
   <details class="pg-own" id="pg-own">
     <summary><span class="pg-num">3</span> Make your own (optional)</summary>
     <ol class="pg-howto">

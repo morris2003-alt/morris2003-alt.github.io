@@ -3,7 +3,7 @@
   'use strict';
   const cv = document.getElementById('pg-canvas');
   if (!cv) return;
-  const ctx = cv.getContext('2d');
+  let ctx = cv.getContext('2d');
   const $ = (id) => document.getElementById(id);
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
@@ -60,7 +60,7 @@
   }
 
   function reset() {
-    running = false; opt = null; x = null; msg = ''; dirty = true; field = null; frame = null; $('pg-cbar').hidden = true;
+    running = false; opt = null; x = null; msg = ''; dirty = true; field = null; frame = null; fa = null; $('pg-cbar').hidden = true; $('pg-fa').hidden = true;
     $('pg-run').textContent = '▶ Run'; $('pg-run').classList.add('pulse');
     stats(); draw();
   }
@@ -95,7 +95,7 @@
       $('pg-run').textContent = '▶ Run'; stats(); draw(); setHint(msg); return;
     }
     stats(); draw();
-    if (s.done) { running = false; field = stressField(); frame = lineModel(); showColorbar(); draw(); $('pg-run').textContent = '✓ Done'; setHint(HINTS.done(Math.round(+$('pg-vol').value * 100))); return; }
+    if (s.done) { running = false; field = stressField(); frame = lineModel(); showColorbar(); draw(); fa = frameAnalysis(frame); showFA(); $('pg-run').textContent = '✓ Done'; setHint(HINTS.done(Math.round(+$('pg-vol').value * 100))); return; }
     if (s.it % 5 === 0) setHint(HINTS.running(s.it));
     // at least ~40 ms per step so the shape can be watched, but no extra wait when the solve is already slow
     setTimeout(() => requestAnimationFrame(loop), Math.max(0, 40 - (performance.now() - t0)));
@@ -360,6 +360,161 @@
     return { segs, nodes };
   }
 
+  // ---------- frame analysis of the line model: 2D beam elements (u, v, rotation at each node)
+  let fa = null, faQty = 'M';
+  const fcv = document.getElementById('fa-canvas'), fctx = fcv.getContext('2d');
+  function dens(px, py) {  // material density at a point (element units)
+    const ex = px - 0.5, ey = py - 0.5, i0 = Math.floor(ex), j0 = Math.floor(ey), fx = ex - i0, fy = ey - j0;
+    const at = (i, j) => (i < 0 || j < 0 || i >= nelx || j >= nely) ? 0 : x[j * nelx + i];
+    return (at(i0, j0) * (1 - fx) + at(i0 + 1, j0) * fx) * (1 - fy) + (at(i0, j0 + 1) * (1 - fx) + at(i0 + 1, j0 + 1) * fx) * fy;
+  }
+  function frameAnalysis(fr) {
+    // 1. nodes: merge coincident end points, split members where a tie lands mid-member
+    const nodes = [], key = (p) => Math.round(p[0] * 4) + ',' + Math.round(p[1] * 4), idx = new Map();
+    const nodeOf = (p) => {
+      for (let q = 0; q < nodes.length; q++) if (Math.hypot(nodes[q][0] - p[0], nodes[q][1] - p[1]) < 0.35) return q;
+      nodes.push([p[0], p[1]]); return nodes.length - 1;
+    };
+    let els = [];
+    fr.segs.forEach((g) => { const a = nodeOf(g.a), b = nodeOf(g.b); if (a !== b) els.push([a, b]); });
+    for (let changed = true, guard = 0; changed && guard < 50; guard++) {
+      changed = false;
+      for (let n = 0; n < nodes.length && !changed; n++) for (let e = 0; e < els.length; e++) {
+        const [a, b] = els[e]; if (a === n || b === n) continue;
+        const A = nodes[a], B = nodes[b], P = nodes[n], vx = B[0] - A[0], vy = B[1] - A[1], L2 = vx * vx + vy * vy;
+        const t = ((P[0] - A[0]) * vx + (P[1] - A[1]) * vy) / L2;
+        if (t <= 0.02 || t >= 0.98) continue;
+        if (Math.hypot(A[0] + t * vx - P[0], A[1] + t * vy - P[1]) > 0.3) continue;
+        els.splice(e, 1, [a, n], [n, b]); changed = true; break;
+      }
+    }
+    const seen = new Set(); els = els.filter(([a, b]) => { const k = Math.min(a, b) + '-' + Math.max(a, b); if (seen.has(k)) return false; seen.add(k); return true; });
+    // 2. section depth of each member, measured across the optimized shape at its middle
+    const depth = els.map(([a, b]) => {
+      const A = nodes[a], B = nodes[b], L = Math.hypot(B[0] - A[0], B[1] - A[1]), nx = -(B[1] - A[1]) / L, ny = (B[0] - A[0]) / L;
+      const m = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; let w = 0;
+      for (const sg of [1, -1]) for (let d = 0.25; d < 15; d += 0.25) { if (dens(m[0] + sg * nx * d, m[1] + sg * ny * d) < 0.5) { w += d; break; } }
+      return Math.min(15, Math.max(1, w));
+    });
+    // 3. stiffness matrix (E = 1, unit out-of-plane thickness: A = h, I = h^3 / 12)
+    const nd = nodes.length * 3, K = Array.from({ length: nd }, () => new Float64Array(nd)), F = new Float64Array(nd);
+    const local = els.map(([a, b], e) => {
+      const A = nodes[a], B = nodes[b], L = Math.hypot(B[0] - A[0], B[1] - A[1]), c = (B[0] - A[0]) / L, s = (B[1] - A[1]) / L;
+      const h = depth[e], EA = h, EI = h * h * h / 12;
+      const k = [
+        [EA / L, 0, 0, -EA / L, 0, 0],
+        [0, 12 * EI / L ** 3, 6 * EI / L ** 2, 0, -12 * EI / L ** 3, 6 * EI / L ** 2],
+        [0, 6 * EI / L ** 2, 4 * EI / L, 0, -6 * EI / L ** 2, 2 * EI / L],
+        [-EA / L, 0, 0, EA / L, 0, 0],
+        [0, -12 * EI / L ** 3, -6 * EI / L ** 2, 0, 12 * EI / L ** 3, -6 * EI / L ** 2],
+        [0, 6 * EI / L ** 2, 2 * EI / L, 0, -6 * EI / L ** 2, 4 * EI / L]];
+      const T = [[c, s, 0, 0, 0, 0], [-s, c, 0, 0, 0, 0], [0, 0, 1, 0, 0, 0], [0, 0, 0, c, s, 0], [0, 0, 0, -s, c, 0], [0, 0, 0, 0, 0, 1]];
+      const dof = [3 * a, 3 * a + 1, 3 * a + 2, 3 * b, 3 * b + 1, 3 * b + 2];
+      for (let p = 0; p < 6; p++) for (let q = 0; q < 6; q++) {
+        let v = 0; for (let r = 0; r < 6; r++) for (let t = 0; t < 6; t++) v += T[r][p] * k[r][t] * T[t][q];
+        K[dof[p]][dof[q]] += v;
+      }
+      return { k, T, dof, L, c, s };
+    });
+    // 4. supports and loads sit on nodes at their exact grid positions
+    const fixed = new Set(), bcNode = [];
+    supports.forEach((t, n) => { const [i, j] = ij(n); nodes.forEach((p, q) => { if (Math.hypot(p[0] - i, p[1] - j) < 0.35) { fixed.add(3 * q + 1); if (t === 'pin') fixed.add(3 * q); bcNode.push(q); } }); });
+    const vec = { down: [0, -1], up: [0, 1], left: [-1, 0], right: [1, 0] }; let Fx = 0, Fy = 0;
+    loads.forEach((d, n) => { const [i, j] = ij(n); const q = nodes.findIndex((p) => Math.hypot(p[0] - i, p[1] - j) < 0.35);
+      if (q >= 0) { F[3 * q] += vec[d][0]; F[3 * q + 1] += vec[d][1]; Fx += vec[d][0]; Fy += vec[d][1]; } });
+    // 5. solve (Gaussian elimination); a near-zero pivot means part of the frame can move freely
+    const free = []; for (let q = 0; q < nd; q++) if (!fixed.has(q)) free.push(q);
+    const n = free.length, M = free.map((r) => Float64Array.from(free.map((c) => K[r][c]))), rhs = Float64Array.from(free.map((r) => F[r]));
+    const diag = Array.from({ length: n }, (_, q) => M[q][q]).sort((a, b) => a - b), kmax = diag[Math.floor(n / 2)] || 1;  // typical stiffness
+    let unstable = false;
+    for (let q = 0; q < n; q++) M[q][q] += 1e-10 * kmax;  // tiny springs keep a mechanism solvable so it can be reported
+    for (let col = 0; col < n; col++) {
+      let piv = col; for (let r = col + 1; r < n; r++) if (Math.abs(M[r][col]) > Math.abs(M[piv][col])) piv = r;
+      [M[col], M[piv]] = [M[piv], M[col]]; [rhs[col], rhs[piv]] = [rhs[piv], rhs[col]];
+      if (Math.abs(M[col][col]) < 1e-8 * kmax) unstable = true;
+      for (let r = col + 1; r < n; r++) { const f = M[r][col] / M[col][col]; if (!f) continue; for (let c = col; c < n; c++) M[r][c] -= f * M[col][c]; rhs[r] -= f * rhs[col]; }
+    }
+    const sol = new Float64Array(n);
+    for (let r = n - 1; r >= 0; r--) { let v = rhs[r]; for (let c = r + 1; c < n; c++) v -= M[r][c] * sol[c]; sol[r] = v / M[r][r]; }
+    const U = new Float64Array(nd); free.forEach((q, r) => { U[q] = sol[r]; });
+    // 6. member end forces -> N, V, M along each member (no loads between nodes, so V is constant and M linear)
+    const res = local.map(({ k, T, dof, L }) => {
+      const ug = dof.map((d) => U[d]), ul = T.map((row) => row.reduce((acc, v, q) => acc + v * ug[q], 0));
+      const f = k.map((row) => row.reduce((acc, v, q) => acc + v * ul[q], 0));
+      return { N: -f[0], V: f[1], M1: -f[2], M2: f[5], L };
+    });
+    // reactions for the equilibrium check
+    let Rx = 0, Ry = 0;
+    const R = new Float64Array(nd); local.forEach(({ k, T, dof }, e) => {
+      const ug = dof.map((d) => U[d]), ul = T.map((row) => row.reduce((acc, v, q) => acc + v * ug[q], 0));
+      const fl = k.map((row) => row.reduce((acc, v, q) => acc + v * ul[q], 0));
+      for (let p = 0; p < 6; p++) { let g = 0; for (let r = 0; r < 6; r++) g += T[r][p] * fl[r]; R[dof[p]] += g; }
+    });
+    fixed.forEach((q) => { if (q % 3 === 0) Rx += R[q]; if (q % 3 === 1) Ry += R[q]; });
+    return { nodes, els, depth, res, unstable, Fx, Fy, Rx, Ry };
+  }
+  function faVal(r, t) {  // value of the chosen quantity at fraction t along a member
+    if (faQty === 'N') return r.N;
+    if (faQty === 'V') return r.V;
+    return r.M1 + (r.M2 - r.M1) * t;
+  }
+  function showFA() {
+    if (!fa || !fa.els.length) return;
+    $('pg-fa').hidden = false;
+    drawFA();
+  }
+  function drawFA() {
+    const W = nelx * cell + 2 * pad, H = nely * cell + 2 * pad, dpr = window.devicePixelRatio || 1;
+    fcv.style.width = W + 'px'; fcv.style.height = H + 'px'; fcv.width = W * dpr; fcv.height = H * dpr;
+    const keep = ctx; ctx = fctx; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = css('--panel'); ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = css('--bg-2'); ctx.fillRect(pad, pad, nelx * cell, nely * cell);
+    ctx.globalAlpha = 0.1; drawMaterial(true, true); ctx.globalAlpha = 1;
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = css('--dim'); ctx.lineWidth = 1; ctx.strokeRect(pad + 0.5, pad + 0.5, nelx * cell - 1, nely * cell - 1); ctx.setLineDash([]);
+    // scale: the largest value is drawn about 7% of the panel height away from its member
+    let vmax = 0, where = null;
+    fa.res.forEach((r, e) => { for (const t of [0, 1]) { const v = Math.abs(faVal(r, t)); if (v > vmax) { vmax = v; where = [e, t]; } } });
+    const sc = vmax > 0 ? 0.07 * nely * cell / vmax : 0, NBd = BANDS.length;
+    const colorOf = (v) => BANDS[Math.min(NBd - 1, Math.max(0, Math.floor((v / (vmax || 1) + 1) / 2 * NBd)))];
+    fa.els.forEach(([a, b], e) => {
+      const A = fa.nodes[a], B = fa.nodes[b], r = fa.res[e];
+      const ax = X(A[0]), ay = Y(A[1]), bx = X(B[0]), by = Y(B[1]), L = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / L, ny = (bx - ax) / L;
+      const S = 8;
+      for (let q = 0; q < S; q++) {
+        const t0 = q / S, t1 = (q + 1) / S, v0 = faVal(r, t0), v1 = faVal(r, t1), c = colorOf((v0 + v1) / 2);
+        const p0 = [ax + (bx - ax) * t0, ay + (by - ay) * t0], p1 = [ax + (bx - ax) * t1, ay + (by - ay) * t1];
+        ctx.fillStyle = `rgba(${c},0.85)`; ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
+        ctx.lineTo(p1[0] + nx * v1 * sc, p1[1] + ny * v1 * sc); ctx.lineTo(p0[0] + nx * v0 * sc, p0[1] + ny * v0 * sc); ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    });
+    drawSupports(); loads.forEach((d, n) => { const [i, j] = ij(n); drawLoad(X(i), Y(j), d, 1); });
+    if (where) {  // label the largest value, like the MAX tag in a beam diagram
+      const [e, t] = where, [a, b] = fa.els[e], A = fa.nodes[a], B = fa.nodes[b], v = faVal(fa.res[e], t);
+      const px = X(A[0] + (B[0] - A[0]) * t), py = Y(A[1] + (B[1] - A[1]) * t);
+      ctx.font = '600 12px JetBrains Mono, monospace'; ctx.fillStyle = css('--text'); ctx.textAlign = 'center';
+      ctx.fillText('max ' + v.toFixed(2), px, py - 8); ctx.beginPath(); ctx.arc(px, py, 3, 0, 7); ctx.fill(); ctx.textAlign = 'start';
+    }
+    ctx = keep;
+    // colour bar and summary
+    $('fa-cbar').innerHTML = BANDS.map((c) => `<i style="background:rgb(${c})"></i>`).join('');
+    $('fa-ticks').innerHTML = [-1, -0.5, 0, 0.5, 1].map((f) => `<span>${(f * vmax).toFixed(2)}</span>`).join('');
+    const mx = (f) => fa.res.reduce((m, r) => Math.max(m, f(r)), 0);
+    const Nmax = fa.res.reduce((m, r) => (Math.abs(r.N) > Math.abs(m) ? r.N : m), 0);
+    const P = Math.hypot(fa.Fx, fa.Fy);
+    const ok = Math.abs(fa.Rx + fa.Fx) < 1e-3 * Math.max(1, P) && Math.abs(fa.Ry + fa.Fy) < 1e-3 * Math.max(1, P);
+    $('fa-sum').innerHTML = [
+      `<span>${fa.els.length} beam elements, ${fa.nodes.length} nodes. Member depth ${Math.min(...fa.depth).toFixed(1)}–${Math.max(...fa.depth).toFixed(1)} (element widths).</span>`,
+      `<span>Max |M| = <b>${mx((r) => Math.max(Math.abs(r.M1), Math.abs(r.M2))).toFixed(2)}</b> &nbsp; Max |V| = <b>${mx((r) => Math.abs(r.V)).toFixed(2)}</b> &nbsp; Max N = <b>${Nmax.toFixed(2)}</b> ${Nmax < 0 ? '(compression)' : '(tension)'}</span>`,
+      `<span class="${ok ? 'ok' : 'warn'}">Equilibrium check: loads ΣFx = ${fa.Fx.toFixed(2)}, ΣFy = ${fa.Fy.toFixed(2)}; support reactions ΣRx = ${fa.Rx.toFixed(2)}, ΣRy = ${fa.Ry.toFixed(2)} ${ok ? '✓' : '✗'}</span>`,
+      fa.unstable ? '<span class="warn">⚠ Part of this frame can move freely (for example, held only by sliding supports). Add a ▲ fixed hold under it; the numbers above are not reliable.</span>' : '',
+    ].join('');
+  }
+  document.querySelectorAll('[data-fa]').forEach((b) => b.addEventListener('click', () => {
+    faQty = b.dataset.fa; document.querySelectorAll('[data-fa]').forEach((c) => c.classList.toggle('on', c === b)); if (fa) drawFA();
+  }));
+
   function showColorbar() {
     $('pg-cbar').hidden = false;
     $('pg-cbar-bar').innerHTML = BANDS.map((c) => `<i style="background:rgb(${c})"></i>`).join('');
@@ -498,7 +653,7 @@
     draw();
   }));
   $('pg-reset').addEventListener('click', () => { reset(); setHint('Back to the full block. Press ▶ Run to start again.'); });
-  window.addEventListener('resize', resize);
+  window.addEventListener('resize', () => { resize(); if (fa) drawFA(); });
   document.getElementById('theme-toggle')?.addEventListener('click', () => setTimeout(draw, 0));
 
   if (window.innerWidth < 700) {  // phones: smaller mesh so it finishes quickly

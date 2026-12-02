@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
-<link rel="stylesheet" href="assets/style.css?v=202612030017" />
+<link rel="stylesheet" href="assets/style.css?v=202612030037" />
 <script>document.documentElement.classList.add('js');try{if(localStorage.getItem('theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
 </head>
 <body>
@@ -82,6 +82,21 @@
     <span>material used <b id="pg-v">–</b></span>
     <span>how much it bends <b id="pg-c">–</b> <small>(lower = stiffer)</small></span>
     <span id="pg-msg" class="pg-msg"></span>
+  </div>
+
+  <div class="pg-fa" id="pg-fa" hidden>
+    <div class="pg-sec-h"><span class="pg-num">+</span> Internal forces: shear force and bending moment</div>
+    <p class="pg-fa-note">The line model above is analysed again as a 2D frame: every line is a beam element (axial, shear and
+      bending), its depth is measured from the optimized shape, and every push is a force of 1. The diagrams are drawn along
+      the members like a beam diagram in MIDAS Civil. Joints and sections come from the drawing, so treat the numbers as an
+      illustration, not a design check.</p>
+    <div class="pg-fa-bar">
+      <span class="pg-view"><button class="pg-btn on" data-fa="M">Bending moment M</button><button class="pg-btn" data-fa="V">Shear force V</button><button class="pg-btn" data-fa="N">Axial force N</button></span>
+    </div>
+    <div class="pg-canvas-box"><canvas id="fa-canvas" aria-label="Internal force diagram"></canvas></div>
+    <div class="pg-cbar-bar" id="fa-cbar"></div>
+    <div class="pg-cbar-ticks" id="fa-ticks"></div>
+    <div class="pg-fa-sum" id="fa-sum"></div>
   </div>
 
   <details class="pg-own" id="pg-own">
@@ -160,6 +175,6 @@
   <input id="pal-input" type="text" placeholder="Type a command, e.g. cd ~/projects" autocomplete="off" />
   <div class="pal-list" id="pal-list"></div>
 </div></div>
-<script src="assets/main.js?v=202612030017"></script><script src="assets/topopt.js?v=202612030017"></script><script src="assets/playground.js?v=202612030017"></script>
+<script src="assets/main.js?v=202612030037"></script><script src="assets/topopt.js?v=202612030037"></script><script src="assets/playground.js?v=202612030037"></script>
 </body>
 </html>
