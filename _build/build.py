@@ -470,8 +470,8 @@ PLAYGROUND = f"""
 
   <div class="pg-cbar" id="pg-cbar" hidden>
     <div class="pg-cbar-h">
-      <span><b>Stress</b> (von Mises, like an FEA result plot): <span class="c-dim">blue = little load, red = most load</span></span>
-      <span class="pg-view"><button class="pg-btn on" data-view="stress">Stress colors</button><button class="pg-btn" data-view="shape">Plain shape</button></span>
+      <span><b>Stress</b> (von Mises, like an FEA result plot): <span class="c-dim">blue = little load, red = most load. “Line model” draws each member as a thin line, like a frame model.</span></span>
+      <span class="pg-view"><button class="pg-btn on" data-view="lines">Line model</button><button class="pg-btn" data-view="stress">Stress colors</button><button class="pg-btn" data-view="shape">Plain shape</button></span>
     </div>
     <div class="pg-cbar-bar" id="pg-cbar-bar"></div>
     <div class="pg-cbar-ticks" id="pg-cbar-ticks"></div>

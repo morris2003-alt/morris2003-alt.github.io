@@ -60,7 +60,7 @@
   }
 
   function reset() {
-    running = false; opt = null; x = null; msg = ''; dirty = true; field = null; $('pg-cbar').hidden = true;
+    running = false; opt = null; x = null; msg = ''; dirty = true; field = null; frame = null; $('pg-cbar').hidden = true;
     $('pg-run').textContent = '▶ Run'; $('pg-run').classList.add('pulse');
     stats(); draw();
   }
@@ -95,7 +95,7 @@
       $('pg-run').textContent = '▶ Run'; stats(); draw(); setHint(msg); return;
     }
     stats(); draw();
-    if (s.done) { running = false; field = stressField(); showColorbar(); draw(); $('pg-run').textContent = '✓ Done'; setHint(HINTS.done(Math.round(+$('pg-vol').value * 100))); return; }
+    if (s.done) { running = false; field = stressField(); frame = lineModel(); showColorbar(); draw(); $('pg-run').textContent = '✓ Done'; setHint(HINTS.done(Math.round(+$('pg-vol').value * 100))); return; }
     if (s.it % 5 === 0) setHint(HINTS.running(s.it));
     // at least ~40 ms per step so the shape can be watched, but no extra wait when the solve is already slow
     setTimeout(() => requestAnimationFrame(loop), Math.max(0, 40 - (performance.now() - t0)));
@@ -202,7 +202,7 @@
   const off = document.createElement('canvas'), octx = off.getContext('2d');
   function rgb(hex) { const h = hex.replace('#', ''); return [0, 2, 4].map((k) => parseInt(h.substr(k, 2), 16)); }
   // ---------- stress result (shown once the optimizer is done), styled like an FEA contour plot
-  let view = 'stress', field = null;
+  let view = 'lines', field = null, frame = null;
   const NB = 10;  // number of colour bands
   const BANDS = Array.from({ length: NB }, (_, q) => hsl(240 * (1 - q / (NB - 1)), 1, 0.5));
   function hsl(h, s, l) {
@@ -234,19 +234,142 @@
     const top = solid.length ? solid[Math.floor(0.98 * (solid.length - 1))] : 1;  // ignore the few peak values at point loads
     return { nv, top };
   }
+  // ---------- line model: thin the solid shape to its centre lines, like the frame model in an FEA program
+  function lineModel() {
+    const R = 2, MW = nelx * R, MH = nely * R;  // mask at half-element resolution, row 0 = bottom
+    const at = (i, j) => x[Math.min(nely - 1, Math.max(0, j)) * nelx + Math.min(nelx - 1, Math.max(0, i))];
+    let m = new Uint8Array(MW * MH);
+    for (let w = 0; w < MH; w++) for (let u = 0; u < MW; u++) {
+      const ex = (u + 0.5) / R - 0.5, ey = (w + 0.5) / R - 0.5, i0 = Math.floor(ex), j0 = Math.floor(ey), fx = ex - i0, fy = ey - j0;
+      const d = (at(i0, j0) * (1 - fx) + at(i0 + 1, j0) * fx) * (1 - fy) + (at(i0, j0 + 1) * (1 - fx) + at(i0 + 1, j0 + 1) * fx) * fy;
+      m[w * MW + u] = d > 0.5 ? 1 : 0;
+    }
+    const get = (u, w) => (u < 0 || w < 0 || u >= MW || w >= MH) ? 0 : m[w * MW + u];
+    // Zhang-Suen thinning
+    const nb = (u, w) => [get(u, w + 1), get(u + 1, w + 1), get(u + 1, w), get(u + 1, w - 1), get(u, w - 1), get(u - 1, w - 1), get(u - 1, w), get(u - 1, w + 1)];
+    for (let changed = true; changed;) {
+      changed = false;
+      for (const pass of [0, 1]) {
+        const del = [];
+        for (let w = 0; w < MH; w++) for (let u = 0; u < MW; u++) {
+          if (!m[w * MW + u]) continue;
+          const P = nb(u, w), B = P.reduce((a, b) => a + b, 0);
+          if (B < 2 || B > 6) continue;
+          let A = 0; for (let q = 0; q < 8; q++) if (!P[q] && P[(q + 1) % 8]) A++;
+          if (A !== 1) continue;
+          if (pass === 0 ? (P[0] * P[2] * P[4] || P[2] * P[4] * P[6]) : (P[0] * P[2] * P[6] || P[0] * P[4] * P[6])) continue;
+          del.push(w * MW + u);
+        }
+        if (del.length) { changed = true; del.forEach((k) => { m[k] = 0; }); }
+      }
+    }
+    // graph on the skeleton pixels: 8-neighbour links, but drop a diagonal link when the two pixels
+    // already touch through a shared side neighbour (otherwise every stair step looks like a junction)
+    const adj = new Map();
+    for (let k = 0; k < m.length; k++) if (m[k]) {
+      const u = k % MW, w = (k / MW) | 0, list = [];
+      for (const [du, dw] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (get(u + du, w + dw)) list.push((w + dw) * MW + u + du);
+      for (const [du, dw] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        if (!get(u + du, w + dw)) continue;
+        if (get(u + du, w) || get(u, w + dw)) continue;
+        list.push((w + dw) * MW + u + du);
+      }
+      adj.set(k, list);
+    }
+    const dg = (k) => adj.get(k).length;
+    const isNode = (k) => dg(k) !== 2;
+    const used = new Set(), paths = [], ek = (a, b) => a < b ? a + ',' + b : b + ',' + a;
+    const walk = (start, next) => {
+      const path = [start]; let prev = start, cur = next; used.add(ek(start, next));
+      while (!isNode(cur) && cur !== start) {
+        path.push(cur);
+        const nx = adj.get(cur).find((k) => k !== prev && !used.has(ek(cur, k)));
+        if (nx === undefined) break;
+        used.add(ek(cur, nx)); prev = cur; cur = nx;
+      }
+      path.push(cur); return path;
+    };
+    adj.forEach((list, k) => { if (isNode(k)) list.forEach((n) => { if (!used.has(ek(k, n))) paths.push(walk(k, n)); }); });
+    adj.forEach((list, k) => { if (list.length === 2 && !used.has(ek(k, list[0]))) paths.push(walk(k, list[0])); });  // closed rings
+    const deg = dg; const cn = (k) => (dg(k) === 1 ? 1 : 2);
+    const P = (k) => [(k % MW + 0.5) / R, ((k / MW | 0) + 0.5) / R];  // element coordinates, y up
+    // drop short dangling spurs (fuzz from thinning) unless they reach a load or support
+    const anchors = []; supports.forEach((t, n) => anchors.push(ij(n))); loads.forEach((d, n) => anchors.push(ij(n)));
+    const nearAnchor = (p) => anchors.some(([i, j]) => Math.hypot(p[0] - i, p[1] - j) < 3);
+    const endDeg = (k) => dg(k) === 1;
+    const keep = paths.filter((pth) => {
+      const L = pth.length / R, a = pth[0], b = pth[pth.length - 1];
+      const dangling = endDeg(a) || endDeg(b);
+      return !(dangling && L < 4 && !nearAnchor(P(endDeg(a) ? a : b)));
+    });
+    // straighten each chain (Douglas-Peucker) into a few line elements
+    const dp = (pts, tol) => {
+      if (pts.length < 3) return pts;
+      const [a, b] = [pts[0], pts[pts.length - 1]]; let best = -1, bi = 0;
+      for (let q = 1; q < pts.length - 1; q++) {
+        const d = Math.abs((b[0] - a[0]) * (a[1] - pts[q][1]) - (a[0] - pts[q][0]) * (b[1] - a[1])) / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1);
+        if (d > best) { best = d; bi = q; }
+      }
+      return best > tol ? dp(pts.slice(0, bi + 1), tol).slice(0, -1).concat(dp(pts.slice(bi), tol)) : [a, b];
+    };
+    const sAt = (p) => {  // nodal stress interpolated at a point
+      const i = Math.min(nelx - 1, Math.max(0, Math.floor(p[0]))), j = Math.min(nely - 1, Math.max(0, Math.floor(p[1]))), gx = p[0] - i, gy = p[1] - j;
+      const v = (a, b) => field.nv[b * (nelx + 1) + a];
+      return (v(i, j) * (1 - gx) + v(i + 1, j) * gx) * (1 - gy) + (v(i, j + 1) * (1 - gx) + v(i + 1, j + 1) * gx) * gy;
+    };
+    const segs = [], ends = [];
+    keep.forEach((pth) => {
+      const pts = dp(pth.map(P), 0.9);
+      for (let q = 0; q + 1 < pts.length; q++) segs.push({ a: pts[q], b: pts[q + 1] });
+      if (endDeg(pth[0])) ends.push(pts[0]);
+      if (endDeg(pth[pth.length - 1])) ends.push(pts[pts.length - 1]);
+    });
+    // merge end points that are within a pixel of each other (thinning leaves small gaps at junctions)
+    const pts = []; segs.forEach((g) => { pts.push(g.a, g.b); });
+    for (let q = 0; q < pts.length; q++) for (let r = q + 1; r < pts.length; r++) {
+      if (pts[q] !== pts[r] && Math.hypot(pts[q][0] - pts[r][0], pts[q][1] - pts[r][1]) < 1.2) { pts[r][0] = pts[q][0]; pts[r][1] = pts[q][1]; }
+    }
+    // tie loose ends to the support they sit next to, and every load to the nearest member
+    const sup = []; supports.forEach((t, n) => sup.push(ij(n)));
+    ends.forEach((p) => {
+      let best = null, bd = 12;
+      sup.forEach((a) => { const d = Math.hypot(p[0] - a[0], p[1] - a[1]); if (d < bd) { bd = d; best = a; } });
+      if (best && bd > 0.3) segs.push({ a: p, b: best });
+    });
+    loads.forEach((d, n) => {
+      const L = ij(n); let best = null, bd = Infinity;  // every load must reach the frame
+      segs.forEach((g) => {
+        const vx = g.b[0] - g.a[0], vy = g.b[1] - g.a[1], len2 = vx * vx + vy * vy || 1;
+        const t = Math.max(0, Math.min(1, ((L[0] - g.a[0]) * vx + (L[1] - g.a[1]) * vy) / len2));
+        const f = [g.a[0] + t * vx, g.a[1] + t * vy], dd = Math.hypot(L[0] - f[0], L[1] - f[1]);
+        if (dd < bd) { bd = dd; best = f; }
+      });
+      if (best && bd > 0.3) segs.push({ a: best, b: L });
+    });
+    segs.forEach((g) => { const n = 6; let sum = 0;
+      for (let t = 0; t <= n; t++) sum += sAt([g.a[0] + (g.b[0] - g.a[0]) * t / n, g.a[1] + (g.b[1] - g.a[1]) * t / n]);
+      g.s = sum / (n + 1); });
+    // nodes worth a dot: where three or more members meet, or a member ends
+    const count = new Map(), key = (p) => p[0].toFixed(2) + ',' + p[1].toFixed(2);
+    segs.forEach((g) => { [g.a, g.b].forEach((p) => count.set(key(p), (count.get(key(p)) || 0) + 1)); });
+    const nodes = []; const seen = new Set();
+    segs.forEach((g) => { [g.a, g.b].forEach((p) => { const k = key(p); if (!seen.has(k) && count.get(k) !== 2) { seen.add(k); nodes.push(p); } }); });
+    return { segs, nodes };
+  }
+
   function showColorbar() {
     $('pg-cbar').hidden = false;
     $('pg-cbar-bar').innerHTML = BANDS.map((c) => `<i style="background:rgb(${c})"></i>`).join('');
     $('pg-cbar-ticks').innerHTML = Array.from({ length: NB + 1 }, (_, q) => `<span>${q === NB ? '≥' : ''}${(q / NB).toFixed(1)}</span>`).join('');
   }
 
-  function drawMaterial(final) {
+  function drawMaterial(final, plain) {
     // one sample per screen pixel (incl. retina), bilinear density, hard edge with a 1-pixel anti-aliased band
     const dpr = window.devicePixelRatio || 1, k = final ? Math.max(1, Math.round(cell * dpr)) : 3;  // cheap while running
     const W = nelx * k, H = nely * k;
     if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
     const img = octx.createImageData(W, H), d = img.data, [r, g, b] = rgb(css('--accent'));
-    const contour = final && view === 'stress' && field;
+    const contour = !plain && final && view === 'stress' && field;
     const nvAt = (i, j) => field.nv[Math.min(nely, Math.max(0, j)) * (nelx + 1) + Math.min(nelx, Math.max(0, i))];
     const at = (i, j) => x[Math.min(nely - 1, Math.max(0, j)) * nelx + Math.min(nelx - 1, Math.max(0, i))];
     const band = 1.5 / k;  // soft enough to hide the element grid, still a clean edge
@@ -273,13 +396,27 @@
     ctx.imageSmoothingEnabled = true;
   }
 
+  function drawFrame() {
+    // faint silhouette for context, then thin line elements coloured by stress, then nodes
+    ctx.globalAlpha = 0.13; drawMaterial(true, true); ctx.globalAlpha = 1;
+    ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.6, cell * 0.28);
+    frame.segs.forEach(({ a, b, s }) => {
+      const c = BANDS[Math.min(NB - 1, Math.floor(NB * s / field.top))];
+      ctx.strokeStyle = `rgb(${c})`; ctx.beginPath(); ctx.moveTo(X(a[0]), Y(a[1])); ctx.lineTo(X(b[0]), Y(b[1])); ctx.stroke();
+    });
+    ctx.lineCap = 'butt';
+    ctx.fillStyle = css('--text');
+    frame.nodes.forEach((p) => { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), Math.max(1.6, cell * 0.22), 0, 7); ctx.fill(); });
+  }
+
   function draw() {
     const W = nelx * cell + 2 * pad, H = nely * cell + 2 * pad;
     ctx.fillStyle = css('--panel'); ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = css('--bg-2'); ctx.fillRect(pad, pad, nelx * cell, nely * cell);
     const fin = !!(x && !running && opt && opt.state.done);
-    document.querySelectorAll('.lg-orange').forEach((e) => { e.style.display = fin && view === 'stress' ? 'none' : ''; });
-    if (x) drawMaterial(fin);
+    document.querySelectorAll('.lg-orange').forEach((e) => { e.style.display = fin && view !== 'shape' ? 'none' : ''; });
+    if (x && !(fin && view === 'lines' && frame)) drawMaterial(fin);
+    if (fin && view === 'lines' && frame) drawFrame();
     else {
       ctx.strokeStyle = css('--line'); ctx.lineWidth = 1; ctx.beginPath();
       const step = Math.max(1, Math.round(10 / cell));
