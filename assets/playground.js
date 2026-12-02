@@ -15,14 +15,20 @@
   let opt = null, running = false, x = null, msg = '', hover = null, dirty = false;
 
   const HINTS = {
-    pin: '▲ Pin selected: click a point on the grid to hold it in place. Drag along an edge to hold the whole edge.',
-    roller: '△ Roller selected: click a point. It can slide sideways but not move up or down.',
-    load: (d) => `Force ${{ down: '↓', up: '↑', left: '←', right: '→' }[d]} selected: click the point where the force pushes.`,
-    erase: '✕ Erase selected: click a support or a force to remove it.',
-    ready: 'Ready. Press ▶ Run to start the optimization.',
-    running: 'Optimizing… material that isn\'t carrying load is being removed.',
-    done: 'Done! Your turn: pick a tool in step 1 or 2, click on the grid to move a support or a force, then press ▶ Run.',
+    pin: '▲ fixed: tap a point on the gray area. That point will not move. Drag along an edge to fix the whole edge.',
+    roller: '△ can slide: tap a point. It can slide left and right, but not up or down.',
+    load: (d) => `Push ${{ down: '↓', up: '↑', left: '←', right: '→' }[d]}: tap the point where the force pushes.`,
+    erase: '✕ Erase: tap a hold or a push arrow to remove it.',
+    ready: 'Ready. Press ▶ Run.',
+    running: (it) => `Working… step ${it}. Faded material is being removed; the orange shape is what the part needs.`,
+    done: (v) => `Done! The orange shape is the stiffest layout the optimizer found with ${v}% of the material. Pick another example, or open step 3 to make your own.`,
+    edit: 'To change where the part is held or pushed, use step 3 below. It is open now.',
   };
+  let current = 'mbb';
+  function markCard(name) {
+    current = name;
+    document.querySelectorAll('.pg-card').forEach((c) => c.classList.toggle('on', c.dataset.preset === name));
+  }
 
   const nid = (i, j) => j * (nelx + 1) + i;
   const ij = (n) => [n % (nelx + 1), Math.floor(n / (nelx + 1))];
@@ -45,8 +51,8 @@
       supports.set(nid(0, 0), 'pin'); supports.set(nid(nelx, 0), 'pin');
       loads.set(nid(nelx / 2, Math.round(nely / 3)), 'down');
     }
-    reset();
-    if (name === 'clear') { selectTool('pin'); setHint('Cleared. Start with step 1: put at least one ▲ Pin and one △ Roller (or two pins).'); }
+    reset(); markCard(name);
+    if (name === 'clear') { selectTool('pin'); setHint('Cleared. Now tap two points on the gray area to hold the part (▲ fixed is selected), then add a push.'); }
     else if (autorun) start();
   }
 
@@ -62,8 +68,8 @@
     supports.forEach((t, n) => { if (t === 'pin') fixed.push(2 * n); fixed.push(2 * n + 1); });
     const vec = { down: [0, -1], up: [0, 1], left: [-1, 0], right: [1, 0] };
     loads.forEach((d, n) => { F[2 * n] += vec[d][0]; F[2 * n + 1] += vec[d][1]; });
-    if (!loads.size) { msg = 'Add at least one force (step 2).'; return null; }
-    if (fixed.length < 3) { msg = 'Add more supports (step 1): at least one pin and one roller, or two pins.'; return null; }
+    if (!loads.size) { msg = 'Add at least one push: choose an arrow in step 3 and tap the gray area.'; return null; }
+    if (fixed.length < 3) { msg = 'Hold the part in at least two places (or fix one edge), then press ▶ Run.'; return null; }
     return TopOpt.create({ nelx, nely, F, fixed, volfrac: +$('pg-vol').value, rmin: +$('pg-rmin').value,
       ft: $('pg-ft').value, penal: 3, maxIter: 250 });
   }
@@ -73,7 +79,7 @@
     if (!opt) { opt = build(); if (!opt) { stats(); setHint(msg); return; } }
     msg = ''; running = true; dirty = false;
     $('pg-run').textContent = '❚❚ Pause'; $('pg-run').classList.remove('pulse');
-    setHint(HINTS.running); loop();
+    setHint(HINTS.running(opt.state.it)); loop();
   }
 
   function loop() {
@@ -81,18 +87,19 @@
     const s = opt.step(); x = s.x;
     if (!isFinite(s.c)) {
       running = false; opt = null; x = null;
-      msg = 'The part can still move freely. Add another support, then press ▶ Run.';
+      msg = 'The part can still move away. Hold it in one more place, then press ▶ Run.';
       $('pg-run').textContent = '▶ Run'; stats(); draw(); setHint(msg); return;
     }
     stats(); draw();
-    if (s.done) { running = false; $('pg-run').textContent = '✓ Done'; setHint(HINTS.done); return; }
-    requestAnimationFrame(loop);
+    if (s.done) { running = false; $('pg-run').textContent = '✓ Done'; setHint(HINTS.done(Math.round(+$('pg-vol').value * 100))); return; }
+    if (s.it % 5 === 0) setHint(HINTS.running(s.it));
+    setTimeout(() => requestAnimationFrame(loop), 40);  // slow enough to watch the shape form
   }
 
   function stats() {
     const s = opt && opt.state;
     $('pg-it').textContent = s ? s.it : 0;
-    $('pg-c').textContent = s && isFinite(s.c) ? s.c.toFixed(3) : '–';
+    $('pg-c').textContent = s && isFinite(s.c) ? s.c.toFixed(1) : '–';
     let v = 0; if (x) { for (let e = 0; e < x.length; e++) v += x[e]; v /= x.length; }
     $('pg-v').textContent = x ? (v * 100).toFixed(1) + '%' : '–';
     $('pg-msg').textContent = msg;
@@ -152,7 +159,7 @@
     ctx.strokeStyle = css('--dim'); ctx.lineWidth = 1; ctx.strokeRect(pad, pad, nelx * cell, nely * cell);
     supports.forEach((t, n) => { const [i, j] = ij(n); drawSupport(X(i), Y(j), t, 1); });
     loads.forEach((d, n) => { const [i, j] = ij(n); drawLoad(X(i), Y(j), d, 1); });
-    if (hover != null && !running) {  // preview of what a click will do
+    if (hover != null && !running && $('pg-own').open) {  // preview of what a click will do
       const [i, j] = ij(hover), px = X(i), py = Y(j);
       ctx.strokeStyle = css('--text'); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(px, py, 5, 0, 7); ctx.stroke();
       if (tool === 'pin' || tool === 'roller') drawSupport(px, py, tool, 0.45);
@@ -169,14 +176,15 @@
   }
   function apply(n) {
     if (n == null) return;
+    if (!$('pg-own').open) { $('pg-own').open = true; setHint(HINTS.edit); return; }
     if (running) { running = false; }
     if (tool === 'pin' || tool === 'roller') supports.set(n, tool);
     else if (tool === 'load') loads.set(n, loadDir);
     else { supports.delete(n); loads.delete(n); }
-    reset(); setHint(HINTS.ready);
+    reset(); markCard(null); setHint(tool === 'erase' ? 'Removed. Press ▶ Run when ready.' : 'Added. Add more, or press ▶ Run.');
   }
   let painting = false;
-  cv.addEventListener('pointerdown', (e) => { painting = tool === 'pin' || tool === 'roller' || tool === 'erase'; apply(nodeAt(e)); });
+  cv.addEventListener('pointerdown', (e) => { const open = $('pg-own').open; painting = open && (tool === 'pin' || tool === 'roller' || tool === 'erase'); apply(nodeAt(e)); });
   cv.addEventListener('pointermove', (e) => {
     const n = nodeAt(e);
     if (painting) apply(n);
@@ -203,9 +211,10 @@
   $('pg-ft').addEventListener('change', () => { if (opt) { reset(); setHint(HINTS.ready); } });
   $('pg-run').addEventListener('click', () => {
     if (running) { running = false; $('pg-run').textContent = '▶ Run'; setHint('Paused. Press ▶ Run to continue.'); return; }
+    if (opt && opt.state.done) { reset(); }
     start();
   });
-  $('pg-reset').addEventListener('click', () => { reset(); setHint(HINTS.ready); });
+  $('pg-reset').addEventListener('click', () => { reset(); setHint('Back to the full block. Press ▶ Run to start again.'); });
   window.addEventListener('resize', resize);
   document.getElementById('theme-toggle')?.addEventListener('click', () => setTimeout(draw, 0));
 

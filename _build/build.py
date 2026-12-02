@@ -431,94 +431,98 @@ LIFE = """
 # ------------------------------------------------------------------ playground
 PLAYGROUND = f"""
 <div class="page-head">
-  <h1><span class="c-fn">python</span> topopt.py <span class="c-str">--interactive</span></h1>
-  <p>Put supports and loads anywhere, choose how much material to use, and press Run. The optimizer
-    starts from a gray block and removes material that isn't doing much work, until a structure appears.</p>
+  <h1>Topology optimization playground</h1>
+  <p class="pg-what"><b>What is this?</b> You give the computer a block of material and tell it where the part is
+    held and where it is pushed. It then removes the material that does little work, step by step. The shape
+    that is left is the stiffest one it can make with the material you allow. Engineers use this method to
+    design light brackets, bridges and aircraft parts.</p>
 </div>
 
 <div class="pg-wrap">
-  <div class="pg-steps">
-    <div class="pg-step">
-      <div class="pg-step-h"><span class="pg-num">1</span> Hold it</div>
-      <div class="pg-group">
-        <button class="pg-btn on" data-tool="pin" title="Can't move at all">▲ Pin</button>
-        <button class="pg-btn" data-tool="roller" title="Can slide sideways, can't move up or down">△ Roller</button>
-      </div>
-    </div>
-    <div class="pg-step">
-      <div class="pg-step-h"><span class="pg-num">2</span> Push it</div>
-      <div class="pg-group">
-        <button class="pg-btn pg-arrow" data-load="down" title="Force pointing down">↓</button>
-        <button class="pg-btn pg-arrow" data-load="up" title="Force pointing up">↑</button>
-        <button class="pg-btn pg-arrow" data-load="left" title="Force pointing left">←</button>
-        <button class="pg-btn pg-arrow" data-load="right" title="Force pointing right">→</button>
-      </div>
-    </div>
-    <div class="pg-step">
-      <div class="pg-step-h"><span class="pg-num">3</span> How much material</div>
-      <div class="pg-group">
-        <input type="range" id="pg-vol" min="0.2" max="0.6" step="0.05" value="0.4" aria-label="Material" /><span id="pg-vol-v" class="pg-val">40%</span>
-      </div>
-    </div>
-    <div class="pg-step">
-      <div class="pg-step-h"><span class="pg-num">4</span> Go</div>
-      <div class="pg-group">
-        <button class="btn btn-primary" id="pg-run">▶ Run</button>
-        <button class="btn" id="pg-reset" title="Clear the result, keep supports and loads">↺ Reset</button>
-      </div>
+
+  <div class="pg-sec-h"><span class="pg-num">1</span> Pick an example. It starts by itself.</div>
+  <div class="pg-cards">
+    <button class="pg-card" data-preset="mbb"><b>Beam on two supports</b><span>Held at both bottom corners, pushed down in the middle.</span></button>
+    <button class="pg-card" data-preset="cantilever"><b>Shelf bracket</b><span>Fixed to a wall on the left, a weight hangs on the right.</span></button>
+    <button class="pg-card" data-preset="bridge"><b>Bridge</b><span>Held at both ends, loaded all along the top.</span></button>
+  </div>
+
+  <div class="pg-sec-h"><span class="pg-num">2</span> Watch the shape appear.</div>
+  <div class="pg-status">
+    <div class="pg-hint" id="pg-hint"></div>
+    <div class="pg-ctl">
+      <button class="btn btn-primary" id="pg-run">▶ Run</button>
+      <button class="btn" id="pg-reset" title="Start again from the full block">↺ Start over</button>
     </div>
   </div>
 
-  <div class="pg-hint" id="pg-hint"></div>
-
-  <div class="pg-canvas-box"><canvas id="pg-canvas" aria-label="Design area: click to place supports and loads"></canvas></div>
+  <div class="pg-canvas-box"><canvas id="pg-canvas" aria-label="Design area"></canvas></div>
 
   <div class="pg-legend">
-    <span><svg class="lg-svg" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L1 12 L15 12 Z" fill="var(--accent-2)"/></svg>Pin: can't move</span>
-    <span><svg class="lg-svg" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L1.5 11.5 L14.5 11.5 Z" fill="none" stroke="var(--accent-2)" stroke-width="1.6"/><circle cx="4.5" cy="15" r="2.3" fill="var(--accent-2)"/><circle cx="11.5" cy="15" r="2.3" fill="var(--accent-2)"/></svg>Roller: slides sideways</span>
-    <span><i class="lg-load"></i>Force</span>
-    <span><i class="lg-mat"></i>Material</span>
-    <span class="pg-tools">
-      <button class="pg-btn" data-tool="erase" title="Click a support or force to remove it">✕ Erase</button>
-      <button class="pg-btn" data-preset="clear" title="Remove all supports and forces">🗑 Clear all</button>
-    </span>
+    <span><i class="lg-mat"></i>Material kept</span>
+    <span><i class="lg-fade"></i>Being removed</span>
+    <span><svg class="lg-svg" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L1 12 L15 12 Z" fill="var(--accent-2)"/></svg>Held, fixed</span>
+    <span><svg class="lg-svg" width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M8 1 L1.5 11.5 L14.5 11.5 Z" fill="none" stroke="var(--accent-2)" stroke-width="1.6"/><circle cx="4.5" cy="15" r="2.3" fill="var(--accent-2)"/><circle cx="11.5" cy="15" r="2.3" fill="var(--accent-2)"/></svg>Held, can slide</span>
+    <span><i class="lg-load"></i>Pushed here</span>
   </div>
 
   <div class="pg-stats">
-    <span>iteration <b id="pg-it">0</b></span><span>compliance <b id="pg-c">–</b> <small>(lower = stiffer)</small></span><span>material <b id="pg-v">–</b></span>
+    <span>step <b id="pg-it">0</b></span>
+    <span>material used <b id="pg-v">–</b></span>
+    <span>how much it bends <b id="pg-c">–</b> <small>(lower = stiffer)</small></span>
     <span id="pg-msg" class="pg-msg"></span>
   </div>
 
-  <div class="pg-presets">
-    <span class="pg-label">or start from an example:</span>
-    <button class="pg-btn" data-preset="mbb">MBB beam</button>
-    <button class="pg-btn" data-preset="cantilever">Cantilever</button>
-    <button class="pg-btn" data-preset="bridge">Bridge</button>
-    <button class="pg-btn" data-preset="arch">Arch</button>
-  </div>
-
-  <details class="pg-adv">
-    <summary>Advanced</summary>
-    <div class="pg-group" style="margin-top:.6rem">
-      <label class="pg-label" for="pg-mesh">mesh</label>
-      <select id="pg-mesh" class="pg-sel"><option value="s">60 × 20 (fast)</option><option value="m" selected>90 × 30</option><option value="l">120 × 40 (detailed)</option></select>
-      <label class="pg-label" for="pg-ft">filter</label>
-      <select id="pg-ft" class="pg-sel"><option value="sensitivity">sensitivity</option><option value="density">density</option></select>
-      <label class="pg-label" for="pg-rmin">filter radius</label>
-      <input type="range" id="pg-rmin" min="1.5" max="4" step="0.1" value="2.2" /><span id="pg-rmin-v" class="pg-val">2.2</span>
+  <details class="pg-own" id="pg-own">
+    <summary><span class="pg-num">3</span> Make your own (optional)</summary>
+    <ol class="pg-howto">
+      <li>Press <b>Clear all</b>.</li>
+      <li>Choose a <b>Hold</b> tool and tap two points on the gray area (or drag along an edge).</li>
+      <li>Choose a <b>Push</b> arrow and tap where the force goes.</li>
+      <li>Press <b>▶ Run</b>.</li>
+    </ol>
+    <div class="pg-toolrow">
+      <div class="pg-group"><span class="pg-label">Hold</span>
+        <button class="pg-btn on" data-tool="pin" title="This point cannot move">▲ fixed</button>
+        <button class="pg-btn" data-tool="roller" title="This point can slide left and right, but not up or down">△ can slide</button>
+      </div>
+      <div class="pg-group"><span class="pg-label">Push</span>
+        <button class="pg-btn pg-arrow" data-load="down" title="Push down">↓</button>
+        <button class="pg-btn pg-arrow" data-load="up" title="Push up">↑</button>
+        <button class="pg-btn pg-arrow" data-load="left" title="Push left">←</button>
+        <button class="pg-btn pg-arrow" data-load="right" title="Push right">→</button>
+      </div>
+      <div class="pg-group">
+        <button class="pg-btn" data-tool="erase" title="Tap a hold or a push to remove it">✕ Erase</button>
+        <button class="pg-btn" data-preset="clear">🗑 Clear all</button>
+      </div>
+      <div class="pg-group"><span class="pg-label">Material allowed</span>
+        <input type="range" id="pg-vol" min="0.2" max="0.6" step="0.05" value="0.4" aria-label="Material allowed" /><span id="pg-vol-v" class="pg-val">40%</span>
+      </div>
     </div>
-    <p class="note" style="margin:.5rem 0 0">A bigger filter radius gives thicker, simpler members.</p>
+    <details class="pg-adv">
+      <summary>Settings for engineers</summary>
+      <div class="pg-group" style="margin-top:.6rem">
+        <label class="pg-label" for="pg-mesh">mesh</label>
+        <select id="pg-mesh" class="pg-sel"><option value="s">60 × 20 (fast)</option><option value="m" selected>90 × 30</option><option value="l">120 × 40 (detailed)</option></select>
+        <label class="pg-label" for="pg-ft">filter</label>
+        <select id="pg-ft" class="pg-sel"><option value="sensitivity">sensitivity</option><option value="density">density</option></select>
+        <label class="pg-label" for="pg-rmin">filter radius</label>
+        <input type="range" id="pg-rmin" min="1.5" max="4" step="0.1" value="2.2" /><span id="pg-rmin-v" class="pg-val">2.2</span>
+      </div>
+      <p class="note" style="margin:.5rem 0 0">A bigger filter radius gives thicker, simpler members. “How much it bends” is the compliance: force times displacement at the loads.</p>
+    </details>
   </details>
 </div>
 
 <div class="grid-2" style="margin-top:2rem">
   <div class="card reveal">
-    <h3>How to use it</h3>
+    <h3>Something to try</h3>
     <ul>
-      <li><b>1 Hold it:</b> choose Pin or Roller and click a point on the grid. Drag to hold a whole edge.</li>
-      <li><b>2 Push it:</b> choose an arrow and click where the force goes.</li>
-      <li><b>3–4:</b> set how much material to use and press Run.</li>
-      <li>Try this: run the MBB beam, change the right roller to a pin, and run again. The bottom tie disappears, two straight legs carry the load, and the compliance drops by about half.</li>
+      <li>Run <b>Beam on two supports</b>. A bottom bar appears: it stops the two corners from spreading apart.</li>
+      <li>Now open <b>Make your own</b>, choose <b>▲ fixed</b> and tap the right corner. Run again: the bottom bar
+        is gone, because the fixed corners already stop the spreading.</li>
+      <li>Move <b>Material allowed</b> down to 20% and run again. The shape keeps the same idea but gets thinner.</li>
     </ul>
   </div>
   <div class="card reveal">
@@ -543,7 +547,7 @@ PAGES = {
     "experience.html": ("Experience — Morris Wang",
                         "Education, coursework, work experience and skills of Wei-Siang (Morris) Wang.", EXPERIENCE),
     "playground.html": ("Topology Optimization Playground — Morris Wang",
-                        "Place supports and loads and watch a structure grow: an in-browser port of my topopt-2d optimizer.",
+                        "Tell the computer where a part is held and pushed, and watch it design the stiffest shape: an in-browser port of my topopt-2d optimizer.",
                         PLAYGROUND, ("topopt.js", "playground.js")),
     "life.html": ("Life — Morris Wang", "Basketball, running and tutoring.", LIFE),
 }

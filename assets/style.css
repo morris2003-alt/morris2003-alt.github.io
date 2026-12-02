@@ -320,3 +320,28 @@ input[type=range] { accent-color: var(--accent); width: 110px; }
 #pg-run.pulse { animation: pgpulse 1.6s ease-in-out infinite; }
 @keyframes pgpulse { 0%,100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } 50% { box-shadow: 0 0 0 7px transparent; } }
 .lg-svg { vertical-align: -4px; margin-right: .35rem; }
+
+/* playground v3: plain-language layout */
+.pg-what { max-width: 760px; }
+.pg-sec-h { display: flex; align-items: center; gap: .5rem; font-weight: 600; margin: .2rem 0 .6rem; }
+.pg-sec-h + .pg-cards, .pg-sec-h + .pg-status { margin-top: 0; }
+.pg-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin-bottom: 1.2rem; }
+@media (max-width: 760px) { .pg-cards { grid-template-columns: 1fr; } }
+.pg-card { text-align: left; background: var(--bg-2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: .7rem .8rem; cursor: pointer; display: flex; flex-direction: column; gap: .25rem; font: inherit; }
+.pg-card b { font-size: .95rem; }
+.pg-card span { font-size: .82rem; color: var(--dim); }
+.pg-card:hover { border-color: var(--dim); }
+.pg-card.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.pg-status { display: flex; flex-wrap: wrap; gap: .6rem; align-items: stretch; margin-bottom: .6rem; }
+.pg-status .pg-hint { flex: 1 1 320px; margin: 0; font-family: inherit; font-size: .9rem; color: var(--text); }
+.pg-ctl { display: flex; gap: .4rem; align-items: center; }
+.lg-fade { width: 12px; height: 12px; background: var(--accent); opacity: .35; border-radius: 2px; }
+.pg-own { margin-top: 1.2rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.pg-own > summary { cursor: pointer; display: flex; align-items: center; gap: .5rem; font-weight: 600; list-style: none; }
+.pg-own > summary::-webkit-details-marker { display: none; }
+.pg-own > summary::after { content: '▸ show'; font-family: var(--mono); font-size: .75rem; color: var(--dim); font-weight: 400; }
+.pg-own[open] > summary::after { content: '▾ hide'; }
+.pg-howto { margin: .7rem 0 .8rem 1.2rem; padding: 0; font-size: .88rem; color: var(--dim); }
+.pg-howto b { color: var(--text); }
+.pg-toolrow { display: flex; flex-wrap: wrap; gap: .7rem 1.6rem; align-items: center; }
+.pg-status .pg-hint { min-height: 3.2rem; display: flex; align-items: center; }
