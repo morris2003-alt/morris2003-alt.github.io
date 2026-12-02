@@ -40,6 +40,7 @@ def shell(path, title, desc, body, scripts=()):
   <a href="index.html" class="brand"><span class="u">morris@nchu</span>:<span class="p">~</span>$</a>
   <nav class="site-nav">{nav}</nav>
   <div class="header-actions" style="display:flex;gap:.4rem">
+    <a class="icon-btn gh-btn" href="{GH}" title="Back to my GitHub profile"><i class="fab fa-github"></i><span class="gh-txt">GitHub</span></a>
     <button class="icon-btn" id="pal-btn" title="Command palette (Ctrl+K)"><i class="fas fa-terminal"></i><span class="kbd">Ctrl K</span></button>
     <button class="icon-btn" id="theme-toggle" title="Toggle theme"><i class="fas fa-sun"></i></button>
   </div>
