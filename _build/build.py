@@ -499,18 +499,18 @@ PLAYGROUND = f"""
         <button class="pg-btn" data-preset="clear">🗑 Clear all</button>
       </div>
       <div class="pg-group"><span class="pg-label">Material allowed</span>
-        <input type="range" id="pg-vol" min="0.2" max="0.6" step="0.05" value="0.4" aria-label="Material allowed" /><span id="pg-vol-v" class="pg-val">40%</span>
+        <input type="range" id="pg-vol" min="0.2" max="0.6" step="0.05" value="0.3" aria-label="Material allowed" /><span id="pg-vol-v" class="pg-val">30%</span>
       </div>
     </div>
     <details class="pg-adv">
       <summary>Settings for engineers</summary>
       <div class="pg-group" style="margin-top:.6rem">
         <label class="pg-label" for="pg-mesh">mesh</label>
-        <select id="pg-mesh" class="pg-sel"><option value="s">60 × 20 (fast)</option><option value="m" selected>90 × 30</option><option value="l">120 × 40 (detailed)</option></select>
+        <select id="pg-mesh" class="pg-sel"><option value="s">60 × 20 (fast)</option><option value="m">90 × 30</option><option value="l" selected>120 × 40 (detailed)</option></select>
         <label class="pg-label" for="pg-ft">filter</label>
         <select id="pg-ft" class="pg-sel"><option value="sensitivity">sensitivity</option><option value="density">density</option></select>
         <label class="pg-label" for="pg-rmin">filter radius</label>
-        <input type="range" id="pg-rmin" min="1.5" max="4" step="0.1" value="2.2" /><span id="pg-rmin-v" class="pg-val">2.2</span>
+        <input type="range" id="pg-rmin" min="1.5" max="4" step="0.1" value="1.8" /><span id="pg-rmin-v" class="pg-val">1.8</span>
       </div>
       <p class="note" style="margin:.5rem 0 0">A bigger filter radius gives thicker, simpler members. “How much it bends” is the compliance: force times displacement at the loads.</p>
     </details>

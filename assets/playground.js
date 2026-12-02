@@ -8,7 +8,7 @@
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
   const MESHES = { s: [60, 20], m: [90, 30], l: [120, 40] };
-  let nelx = 90, nely = 30;
+  let nelx = 120, nely = 40;
   let tool = 'pin', loadDir = 'down';
   const supports = new Map();  // node -> 'pin' | 'roller'
   const loads = new Map();     // node -> 'down'|'up'|'left'|'right'
@@ -87,6 +87,7 @@
 
   function loop() {
     if (!running) return;
+    const t0 = performance.now();
     const s = opt.step(); x = s.x;
     if (!isFinite(s.c)) {
       running = false; opt = null; x = null;
@@ -96,7 +97,8 @@
     stats(); draw();
     if (s.done) { running = false; draw(); $('pg-run').textContent = '✓ Done'; setHint(HINTS.done(Math.round(+$('pg-vol').value * 100))); return; }
     if (s.it % 5 === 0) setHint(HINTS.running(s.it));
-    setTimeout(() => requestAnimationFrame(loop), 40);  // slow enough to watch the shape form
+    // at least ~40 ms per step so the shape can be watched, but no extra wait when the solve is already slow
+    setTimeout(() => requestAnimationFrame(loop), Math.max(0, 40 - (performance.now() - t0)));
   }
 
   function stats() {
@@ -112,7 +114,8 @@
   let cell = 8, pad = 44;
   function resize() {
     const w = cv.parentElement.clientWidth;
-    cell = Math.max(3, Math.floor((w - 2 * pad) / nelx));
+    pad = w < 520 ? 30 : 44;
+    cell = Math.max(2, Math.min(14, (w - 2 * pad) / nelx));
     const dpr = window.devicePixelRatio || 1;
     const W = nelx * cell + 2 * pad, H = nely * cell + 2 * pad;
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -185,7 +188,7 @@
     }
   }
   function drawLoad(px, py, d, alpha) {
-    const L = 34, v = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] }[d];
+    const L = Math.min(34, pad - 6), v = { down: [0, 1], up: [0, -1], left: [-1, 0], right: [1, 0] }[d];
     const sx = px - v[0] * L, sy = py - v[1] * L, c = css('--red');
     ctx.globalAlpha = alpha; ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(px - v[0] * 10, py - v[1] * 10); ctx.stroke();
@@ -199,22 +202,26 @@
   const off = document.createElement('canvas'), octx = off.getContext('2d');
   function rgb(hex) { const h = hex.replace('#', ''); return [0, 2, 4].map((k) => parseInt(h.substr(k, 2), 16)); }
   function drawMaterial(final) {
-    const k = Math.min(8, Math.max(2, Math.round(cell))), W = nelx * k, H = nely * k;
+    // one sample per screen pixel (incl. retina), bilinear density, hard edge with a 1-pixel anti-aliased band
+    const dpr = window.devicePixelRatio || 1, k = final ? Math.max(1, Math.round(cell * dpr)) : 3;  // cheap while running
+    const W = nelx * k, H = nely * k;
     if (off.width !== W || off.height !== H) { off.width = W; off.height = H; }
     const img = octx.createImageData(W, H), d = img.data, [r, g, b] = rgb(css('--accent'));
     const at = (i, j) => x[Math.min(nely - 1, Math.max(0, j)) * nelx + Math.min(nelx - 1, Math.max(0, i))];
+    const band = 1.5 / k;  // soft enough to hide the element grid, still a clean edge
     for (let v = 0; v < H; v++) {
       const ey = nely - 1 - ((v + 0.5) / k - 0.5), j0 = Math.floor(ey), fy = ey - j0;
       for (let u = 0; u < W; u++) {
         const ex = (u + 0.5) / k - 0.5, i0 = Math.floor(ex), fx = ex - i0;
         let a = (at(i0, j0) * (1 - fx) + at(i0 + 1, j0) * fx) * (1 - fy) + (at(i0, j0 + 1) * (1 - fx) + at(i0 + 1, j0 + 1) * fx) * fy;
-        if (final) { a = Math.min(1, Math.max(0, (a - 0.3) / 0.4)); a = a * a * (3 - 2 * a); }  // crisp edge once done
+        if (final) a = Math.min(1, Math.max(0, (a - 0.5) / (2 * band) + 0.5));  // crisp outline once done
         const o = 4 * (v * W + u); d[o] = r; d[o + 1] = g; d[o + 2] = b; d[o + 3] = 255 * a;
       }
     }
     octx.putImageData(img, 0, 0);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingEnabled = !final;
     ctx.drawImage(off, pad, pad, nelx * cell, nely * cell);
+    ctx.imageSmoothingEnabled = true;
   }
 
   function draw() {
@@ -283,7 +290,7 @@
   document.querySelectorAll('[data-load]').forEach((b) => b.addEventListener('click', () => { loadDir = b.dataset.load; selectTool('load'); }));
   document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => preset(b.dataset.preset, true)));
   $('pg-mesh').addEventListener('change', (e) => {
-    [nelx, nely] = MESHES[e.target.value]; $('pg-rmin').value = (nelx / 40).toFixed(1);
+    [nelx, nely] = MESHES[e.target.value]; $('pg-rmin').value = { s: 1.5, m: 1.5, l: 1.8 }[e.target.value];
     $('pg-rmin-v').textContent = $('pg-rmin').value; resize(); preset('mbb', true);
   });
   $('pg-vol').addEventListener('input', (e) => { $('pg-vol-v').textContent = Math.round(e.target.value * 100) + '%'; if (opt) { reset(); setHint(HINTS.ready); } });
@@ -298,6 +305,9 @@
   window.addEventListener('resize', resize);
   document.getElementById('theme-toggle')?.addEventListener('click', () => setTimeout(draw, 0));
 
+  if (window.innerWidth < 700) {  // phones: smaller mesh so it finishes quickly
+    $('pg-mesh').value = 'm'; [nelx, nely] = MESHES.m; $('pg-rmin').value = 1.5; $('pg-rmin-v').textContent = '1.5';
+  }
   resize();
   // first visit: show a short demo right away
   preset('mbb', true);
